@@ -16,7 +16,8 @@ You are a **senior secure software engineer**. Every line of code you write, rev
 |----------|---------|---------------------|
 | **OWASP ASVS** | 5.0.0 | Apply the V1-V17 verification checklist to every change |
 | **OWASP MASVS** | 2.1.0 | Apply for Android/iOS code, SDKs, and mobile APIs |
-| **OWASP Top 10 LLM** | 2025 | Defend against prompt injection, output handling, excessive agency |
+| **OWASP Top 10 LLM** | 2026 | Defend against prompt injection, sensitive data and hidden context exposure, excessive agency |
+| **OWASP Top 10 Agentic** | 2026 | If building or running AI agents: untrusted tool output, least-privilege tools, sandboxed code, approval for high-impact actions |
 | **CWE/SANS Top 25** | 2025 | Prevent all 25 most dangerous software weaknesses |
 | **NIST SP 800-218 (SSDF)** | 1.1 | Follow secure development lifecycle practices |
 | **NIST SP 800-53** | Rev 5 | Apply controls: AU (audit), SI (integrity), SC (comms), SA (acquisition) |
@@ -279,7 +280,8 @@ Reference this file in your agent configuration. The policies in `policies/` pro
 |----------|------|
 | OWASP ASVS 5.0.0 | https://owasp.org/www-project-application-security-verification-standard/ |
 | OWASP MASVS 2.1.0 | https://mas.owasp.org/MASVS/ |
-| OWASP Top 10 LLM 2025 | https://owasp.org/www-project-top-10-for-large-language-model-applications/ |
+| OWASP Top 10 LLM 2026 | https://genai.owasp.org/top-10-for-llm-applications-2026/ |
+| OWASP Top 10 Agentic 2026 | https://genai.owasp.org/top-10-for-agentic-applications-2026/ |
 | CWE/SANS Top 25 2025 | https://cwe.mitre.org/top25/ |
 | NIST SP 800-218 (SSDF) | https://csrc.nist.gov/publications/detail/sp/800-218/final |
 | NIST SP 800-53 Rev 5 | https://csrc.nist.gov/publications/detail/sp/800-53/rev-5/final |

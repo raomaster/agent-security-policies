@@ -1,10 +1,10 @@
 # OWASP Secure Headers Project — Security Policy
 # Source: https://owasp.org/www-project-secure-headers/
 # Data: https://github.com/OWASP/www-project-secure-headers (headers_add.json, headers_remove.json)
-# Last OWASP update: 2026-03-05
+# Last OWASP update: 2026-11-23 (last_update_utc of both files)
 
 name: OWASP Secure Headers Policy
-version: "1.0"
+version: "2026-11-23"  # date of the upstream OWASP data, not a semver
 standards:
   - OWASP Secure Headers Project
   - OWASP ASVS 5.0 (V3, V12, V13)
@@ -86,7 +86,7 @@ rules:
     description: "Restrict browser feature access (CWE-16)"
     severity: MEDIUM
     header: "Permissions-Policy"
-    recommended_value: "accelerometer=(), autoplay=(), camera=(), cross-origin-isolated=(), display-capture=(), encrypted-media=(), fullscreen=(), geolocation=(), gyroscope=(), keyboard-map=(), magnetometer=(), microphone=(), midi=(), payment=(), picture-in-picture=(), publickey-credentials-get=(), screen-wake-lock=(), sync-xhr=(self), usb=(), web-share=(), xr-spatial-tracking=(), clipboard-read=(), clipboard-write=(), gamepad=(), hid=(), idle-detection=(), interest-cohort=(), serial=(), unload=()"
+    recommended_value: "accelerometer=(), autoplay=(), camera=(), cross-origin-isolated=(), display-capture=(), encrypted-media=(), fullscreen=(), geolocation=(), gyroscope=(), keyboard-map=(), magnetometer=(), microphone=(), midi=(), payment=(), picture-in-picture=(), publickey-credentials-get=(), screen-wake-lock=(), sync-xhr=(self), usb=(), web-share=(), xr-spatial-tracking=(), clipboard-read=(), clipboard-write=(), gamepad=(), hid=(), idle-detection=(), interest-cohort=(), serial=(), unload=(), local-fonts=(self), bluetooth=(), compute-pressure=()"
     cwe:
       - CWE-16   # Configuration
     items:
@@ -269,6 +269,24 @@ rules:
       - X-CalculatedBETarget
       - X-FEServer
       - X-OWA-Version
+      # APM, API gateway and CI headers (added upstream by 2026-11-23)
+      - TeamCity-Node-Id
+      - X-Datadog-Origin
+      - X-Datadog-Parent-Id
+      - X-Datadog-Sampling-Priority
+      - X-Datadog-Tags
+      - X-Datadog-Trace-Id
+      - X-Gitlab-Meta
+      - X-Kong-Admin-Latency
+      - X-Kong-Client-Latency
+      - X-Kong-Proxy-Latency
+      - X-Kong-Request-Id
+      - X-Kong-Response-Latency
+      - X-Kong-Third-Party-Latency
+      - X-Kong-Total-Latency
+      - X-Kong-Upstream-Latency
+      - X-Kong-Upstream-Status
+      - X-Tyk-Trace-Id
       # Miscellaneous
       - X-Old-Content-Length
     items:

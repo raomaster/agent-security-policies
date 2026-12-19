@@ -185,7 +185,7 @@ export const SUPPORTED_AGENTS: AgentConfig[] = [
         name: "OpenCode",
         description: "AI coding agent (oh-my-openagent compatible)",
         configPath: ".claude/rules/security.md",
-        directories: [".claude", ".claude/rules", ".opencode", ".opencode/skills", ".opencode/command", ".opencode/agents"],
+        directories: [".claude", ".claude/rules", ".opencode", ".opencode/skills", ".opencode/agents"],
         generateConfig: (instructions) =>
             `---\ndescription: Security policy — OWASP ASVS 5.0.0, CWE Top 25 2025, NIST SSDF, OWASP Proactive Controls 2024\nalwaysApply: true\n---\n\n${instructions}\n`,
         skillFormat: {
@@ -196,7 +196,7 @@ export const SUPPORTED_AGENTS: AgentConfig[] = [
         globalDir: (h) => path.join(h, ".config", "opencode"),
         globalConfigPath: "rules/security.md",
         globalSkillFormat: { type: "copy", destPattern: "skills/{skill}/SKILL.md" },
-        globalDirectories: ["rules", "skills", "agents", "command"],
+        globalDirectories: ["rules", "skills", "agents"],
         detect: (h = os.homedir()) => {
             try { return fs.existsSync(path.join(h, ".config", "opencode")); } catch { return false; }
         },
@@ -218,7 +218,7 @@ export const SKILLS_LIST = [
 
 export const PROFILES = [
     { id: "standard", description: "Full rules (~3K tokens)", file: "AGENT_RULES.md" },
-    { id: "lite", description: "Compact rules (~1K tokens)", file: "AGENT_RULES_LITE.md" },
+    { id: "lite", description: "Compact rules (~1.4K tokens)", file: "AGENT_RULES_LITE.md" },
 ];
 
 export const INSTRUCTIONS_BLOCK = `Follow ALL security and code quality rules defined in AGENT_RULES.md.
@@ -241,8 +241,10 @@ Summarized policies point to policies/detail/<name>.yaml; open the detail only f
 - policies/base_policy.yaml — 11 security domains
 - policies/owasp_asvs.yaml — ASVS 5.0.0 (V1-V17)
 - policies/cwe_top25.yaml — CWE/SANS Top 25 2025
-- policies/llm_security.yaml — OWASP LLM Top 10 2025
+- policies/llm_security.yaml — OWASP Top 10 for LLM Applications 2026 (LLM01-LLM10)
+- policies/owasp_agentic.yaml — OWASP Top 10 for Agentic Applications 2026 (ASI01-ASI10), for code that builds or runs agents
 - policies/owasp_proactive_controls.yaml — OWASP Proactive Controls 2024 (C1-C10)
+- policies/owasp_masvs.yaml — MASVS 2.1.0 (mobile only)
 - policies/owasp_secure_headers.yaml — OWASP Secure Headers (HTTP response headers)`;
 
 export const POLICY_FILES = [
@@ -251,6 +253,7 @@ export const POLICY_FILES = [
     "owasp_masvs.yaml",
     "cwe_top25.yaml",
     "llm_security.yaml",
+    "owasp_agentic.yaml",
     "owasp_proactive_controls.yaml",
     "owasp_secure_headers.yaml",
 ];
@@ -258,6 +261,7 @@ export const POLICY_FILES = [
 // Policies whose file in policies/ is a short summary; the full guidance lives in policies/detail/.
 export const POLICY_DETAIL_FILES = [
     "llm_security.yaml",
+    "owasp_agentic.yaml",
     "owasp_masvs.yaml",
     "owasp_secure_headers.yaml",
 ];

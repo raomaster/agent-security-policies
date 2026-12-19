@@ -1,7 +1,7 @@
 # OWASP MASVS 2.1.0 — Mobile Application Security Verification Standard
 # Source: https://mas.owasp.org/MASVS/
 # Version: 2.1.0 (Released January 18, 2024)
-# Categories: 8 | Controls: 24
+# Categories: 8 | Controls: 24 (+ legacy MASVS-ARCH guidance under the top-level legacy key)
 # Scope: Mobile applications (Android/iOS) and mobile SDKs
 # Note: v2.0.0 removed verification levels (L1/L2/R). Testing profiles now in MASTG/MASWE.
 
@@ -81,6 +81,7 @@ categories:
       - Custom TrustManagers and SSL error handlers do not weaken validation
       - GMS Security Provider is updated (Android) to patch known TLS vulnerabilities
       - No sensitive data is transmitted over unencrypted channels
+      - Network errors do not leak sensitive diagnostics to end users
 
   - id: MASVS-PLATFORM
     name: Platform Interaction
@@ -127,6 +128,8 @@ categories:
       - Debug artifacts (StrictMode, debuggable flag, verbose logging) removed in release
       - Binary protections (PIE, stack canaries, ARC) are enabled
       - SQL injection is prevented in ContentProviders and local databases
+      - Dependency integrity and provenance are verified, not only versions pinned
+      - Release candidates go through static and dynamic security testing
 
   - id: MASVS-RESILIENCE
     name: Resilience Against Reverse Engineering and Tampering
@@ -150,6 +153,8 @@ categories:
       - Runtime hook detection (Frida, Xposed, Substrate) is present
       - Device attestation (Play Integrity API / App Attest) validates environment
       - Emulator detection prevents execution in simulated environments
+      - Anti-tamper and integrity checks protect the high-risk business flows first
+      - Secret material is not recoverable through trivial static analysis
 
   - id: MASVS-PRIVACY
     name: Privacy
@@ -174,3 +179,14 @@ categories:
       - Users can access, export, and delete their data (data subject rights)
       - Keyboard caching is disabled for sensitive input fields
       - Analytics and crash reporting do not collect PII without explicit consent
+
+# Not part of MASVS 2.1.0. MASVS 1.x V1 "Architecture, Design and Threat Modeling" has no
+# MASVS 2.x category. This project published these checks as MASVS-ARCH up to 1.5.7; they stay
+# here as cross-cutting guidance so the ID keeps resolving. Not counted in the 24 controls.
+legacy:
+  - id: MASVS-ARCH
+    name: Architecture, Design and Threat Modeling (from MASVS 1.x V1)
+    checks:
+      - Mobile threat model documents device, API, and backend trust boundaries
+      - Security architecture addresses offline, rooted/jailbroken, and hostile network scenarios
+      - Security controls are mapped to risks and verified in release criteria

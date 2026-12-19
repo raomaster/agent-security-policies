@@ -459,9 +459,10 @@ describe("install() — opencode vanilla (no skills, no omo)", () => {
         expect(fs.existsSync(path.join(tmpDir, "policies"))).toBe(true);
     });
 
-    it("copies all 7 policy files", () => {
+    it("copies all 8 policy files", () => {
         const policies = fs.readdirSync(path.join(tmpDir, "policies")).filter((f) => f.endsWith(".yaml"));
-        expect(policies).toHaveLength(7);
+        expect(policies).toHaveLength(8);
+        expect(policies).toContain("owasp_agentic.yaml");
         expect(policies).toContain("owasp_secure_headers.yaml");
     });
 
@@ -707,6 +708,8 @@ describe("install() — gitignore management", () => {
         expect(content).toContain(".claude/rules/security.md");
         expect(content).toContain(".opencode/skills/");
         expect(content).toContain(".opencode/agents/");
+        expect(content).not.toMatch(/^commands\/$/m);
+        expect(fs.existsSync(path.join(tmpDir, ".opencode", "command"))).toBe(false);
     });
 
     it("appends to existing .gitignore without markers", async () => {

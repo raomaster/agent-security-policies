@@ -1,19 +1,20 @@
-# OWASP Top 10 for LLM Applications 2025 — summary
+# OWASP Top 10 for LLM Applications 2026 — summary (OWASP GenAI Security Project, August 2026)
 # Read this first. Full controls per risk: policies/detail/llm_security.yaml
 # Open the detail file only for the risk you are reviewing or fixing.
+# IDs changed in 2026; the detail file maps each risk to its 2025 ID (id_2025).
 
-name: OWASP Top 10 LLM 2025 — PEA Controls (summary)
-version: "2025"
+name: OWASP Top 10 LLM 2026 — PEA Controls (summary)
+version: "2026"
 detail: policies/detail/llm_security.yaml
 
 risks:
-  - LLM01 Prompt Injection: separate instructions from untrusted data; untrusted input never overrides policy; human approval for privileged actions
-  - LLM02 Sensitive Information Disclosure: no secrets or PII in prompts; filter output for leaked secrets; need-to-know access in RAG
-  - LLM03 Supply Chain: pin model versions; verify integrity of models, templates and policy files; keep an AI BOM
-  - LLM04 Data and Model Poisoning: track data provenance; vet data sources; red-team model robustness
-  - LLM05 Improper Output Handling: never execute output unvalidated; encode for the target context; parameterized queries
-  - LLM06 Excessive Agency: minimal tools and permissions; human approval for destructive actions; sandbox and log agent actions
-  - LLM07 System Prompt Leakage: prompts are not a security control; enforce guardrails outside the model; filter prompt fragments
-  - LLM08 Vector and Embedding Weaknesses: access control and partitioning in vector stores; validate sources before ingestion
-  - LLM09 Misinformation: ground output in verified sources; flag low confidence; human review of critical advice
-  - LLM10 Unbounded Consumption: limits on prompt size, retries, time and tokens; per-user rate limits
+  - "LLM01 Prompt Injection: untrusted content in a separate labeled channel; schema-validate output; strip invisible Unicode; human approval for privileged actions"
+  - "LLM02 Sensitive Information Disclosure: no secrets in prompts; authorize inside retrieval; minimal context to providers; scrub logs and traces"
+  - "LLM03 Excessive Agency: minimal, narrow tools; least privilege in the user's context; approval for high impact; authorize every downstream call"
+  - "LLM04 Supply Chain: vet suppliers; signed SBOM/AIBOM; verify model signatures and hashes; red-team third-party models"
+  - "LLM05 Data and Model Poisoning: lineage and signing; validate data and RAG sources; gate retraining; treat templates and adapters as code"
+  - "LLM06 Unbounded Consumption: rate limits; hard spending caps; timeouts; agent circuit breakers on loops and tool calls"
+  - "LLM07 Misinformation: ground claims; claim-check-act; validate tool calls; mark verified facts vs assumptions"
+  - "LLM08 Hidden Context Exposure: assume any context can be extracted; no secrets in it; enforce rules and authorization outside the model"
+  - "LLM09 Vector and Embedding Weaknesses: permission-aware retrieval; partition stores; provenance before ingestion; anomaly detection"
+  - "LLM10 Improper Output Handling: output is untrusted input; context encoding; parameterized queries; CSP; strip control characters"

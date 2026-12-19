@@ -29,7 +29,7 @@ export function showUsage(): void {
     console.log(`    --all                Install for all agents + security skills`);
     console.log(`    --agent <list>       Comma-separated: copilot,codex,claude,antigravity,opencode`);
     console.log(`    --skills             Also install security skills ${dim("(default: off)")}`);
-    console.log(`    --profile <name>     standard ${dim("(~3K tokens)")} or lite ${dim("(~1K tokens)")} ${dim("(default: standard)")}`);
+    console.log(`    --profile <name>     standard ${dim("(~3K tokens)")} or lite ${dim("(~1.4K tokens)")} ${dim("(default: standard)")}`);
     console.log(`    --target <dir>       Target project directory ${dim("(default: .)")}`);
     console.log(`    --gitignore          Add installed files to .gitignore ${dim("(default: off)")}`);
     console.log(`    --omo                Install Aegis security agent ${dim("(OpenCode + oh-my-openagent, mode: all)")}`);

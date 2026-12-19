@@ -55,7 +55,8 @@ Every rule must be traceable to at least one of:
 | CWE/SANS Top 25 | `(CWE-79)` |
 | NIST SP 800-218 | `(NIST SSDF PW.5)` |
 | NIST SP 800-53 | `(NIST AU-3)` |
-| OWASP LLM Top 10 | `(LLM01)` |
+| OWASP LLM Top 10 2026 | `(LLM01)` |
+| OWASP Agentic Top 10 2026 | `(ASI01)` |
 | SLSA | `(SLSA L1)` |
 
 ## Pull Request Process

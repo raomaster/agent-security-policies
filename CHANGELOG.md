@@ -4,19 +4,48 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [2.0.0] — 2026-12-19
+
+Major release: policy files, the CWE Top 25 list, the LLM Top 10 numbering and the installed layout changed. Entries marked **BREAKING** need action when upgrading; see [docs/migration-2.0.md](docs/migration-2.0.md).
 
 ### Added
 
-- `policies/owasp_secure_headers.yaml` — OWASP Secure Headers Project rules (headers to add and to remove), installed with every profile
-- `policies/detail/` — full guidance for summarized policies, installed alongside them
+- `policies/owasp_agentic.yaml` — OWASP Top 10 for Agentic Applications 2026 (ASI01-ASI10, released December 9, 2025), for code that builds or runs AI agents; summary plus `policies/detail/owasp_agentic.yaml`, with each risk mapped to the related LLM Top 10 2026 IDs
+- `policies/owasp_secure_headers.yaml` — OWASP Secure Headers Project rules (13 headers to add, 88 to remove), from the OWASP data of 2026-11-23, installed with every profile
+- `policies/detail/` — full guidance for the summarized policies, installed alongside them
+- **Global installation** (`--global`) — detects installed AI agents and installs the rules, policies and skills to each agent's global config directory; agents are detected by their config dir (`~/.claude`, `~/.codex`, `~/.config/opencode`, `~/.agent`, `~/.github`). `--global --aegis` installs Aegis to `~/.claude/agents/`, and `--global --omo` to `~/.config/opencode/agents/`
+- **Interactive scope selection** — the first interactive question is Local vs Global; global mode shows the detected agents and lets you deselect them
+- `checkpoint` and `rollback` skills — labeled git stash before risky operations, and revert to it; installed for every agent
+- `AgentConfig.globalDir`, `globalConfigPath`, `globalSkillFormat`, `globalDirectories`, `detect()` and `detectAgents()` — per-agent global installation paths and detection
+- Consistency tests: CWE ranking across `cwe_top25.yaml`, `AGENT_RULES.md` and `AGENT_RULES_LITE.md`; summary size, structure and completeness against each detail file; LLM 2026 renumbering and Agentic cross-references; version coherence across `package.json`, the README badge and standards table, this changelog and the policy editions; `install.sh` and `install.ps1` file lists and policy descriptions against the TypeScript installer; an end-to-end run of `install.sh` that checks every installed skill file
+- AutoBench — benchmark and improvement loop for the security skills (development tooling under `autobench/`, not shipped in the npm package)
+- `docs/migration-2.0.md` — upgrade guide from 1.x
 
 ### Changed
 
-- `policies/cwe_top25.yaml` — aligned with the official MITRE CWE Top 25 2025 ranking (CWE List v4.20); `AGENT_RULES.md` quick reference and the `AGENT_RULES_LITE.md` line follow the same order, guarded by a consistency test
-- `policies/llm_security.yaml` — now covers all ten OWASP LLM Top 10 2025 risks (adds LLM04, LLM08, LLM09)
-- `policies/owasp_masvs.yaml` — rewritten around the 24 official MASVS 2.1.0 controls per category
-- Two-level policies: `llm_security.yaml`, `owasp_masvs.yaml` and `owasp_secure_headers.yaml` in `policies/` are short summaries (~400-650 tokens) read first; their full guidance lives in `policies/detail/` and is opened only for the item at hand. Tests keep each summary under budget and complete against its detail file
+- **BREAKING** `policies/llm_security.yaml` follows the OWASP Top 10 for LLM Applications 2026 (published August 3, 2026). The list was renumbered, so the same ID now names a different risk (for example LLM03 is Excessive Agency, not Supply Chain), and LLM08 Hidden Context Exposure takes the slot of LLM07:2025 System Prompt Leakage and broadens it. The detail file maps each risk to its 2025 ID with `id_2025`
+- **BREAKING** `policies/llm_security.yaml` and `policies/owasp_masvs.yaml` are short summaries: a flat list with one quoted string per risk or control. The 1.x structure and full guidance moved to `policies/detail/<name>.yaml`; tools that parsed the old YAML must read the detail file
+- **BREAKING** `policies/owasp_masvs.yaml` follows the 24 official MASVS 2.1.0 controls, adding MASVS-PRIVACY. `MASVS-ARCH`, which has no MASVS 2.x category, moved to a separate top-level `legacy:` key; 1.x checks the new text did not cover were carried over
+- **BREAKING** `policies/cwe_top25.yaml` follows the official MITRE CWE Top 25 2025 list: seven CWEs left (CWE-287, CWE-269, CWE-798, CWE-190, CWE-362, CWE-611, CWE-119), seven joined (CWE-787, CWE-120, CWE-121, CWE-122, CWE-284, CWE-639, CWE-770), and most `rank` values changed. CWE-287, CWE-798, CWE-362 and CWE-611 remain covered by the mandatory rules in `AGENT_RULES.md`
+- Two-level policies: the LLM, Agentic, MASVS and Secure Headers files in `policies/` are summaries (~400-700 tokens) read first; `policies/detail/` is opened only for the item at hand. The installed instructions now say to read a policy only when the task touches its topic, and list all eight policies (MASVS was missing)
+- `AGENT_RULES.md` and `AGENT_RULES_LITE.md` cite the LLM Top 10 2026 and the Agentic Top 10 2026; the Lite profile was rewritten from the full rules (~1,370 tokens) and keeps ASVS V1-V17, CWE Top 25, STRIDE and severity/verdict
+- `security-review` skill unified: Phase 1 agent analysis (diff vs main + STRIDE threat model), Phase 2 tool scans (sast, secrets, dependency, container, iac), Phase 3 fix-findings; it replaces the separate skill and command
+- All agents receive all 10 skills; Codex and Antigravity previously received no commands
+- The Aegis agent text lists the 10 skills in one table instead of separate skills and commands tables
+- `--list` no longer prints a "Security commands" section
+- Benchmark cases moved to the `benchmarks` branch, kept in sync with `main` by `sync-benchmarks.yml`
+
+### Removed
+
+- **BREAKING** `commands/` is no longer shipped or installed: `security-review`, `checkpoint` and `rollback` are installed as skills, and the installers no longer create `commands/` or `.opencode/command/`
+- Internal TypeScript exports (not public API; the package only exposes the CLI): `CommandFormat`, `AgentConfig.commandFormat`, `COMMANDS_LIST`, `installCommands()`
+
+### Fixed
+
+- `install.sh` cut off the skill files it wrote for Claude Code, Copilot and Codex: the front-matter filter kept the front-matter fields and deleted the body from the closing `---` to the next `---` line, or to the end of the file, so 9 of the 10 installed skills had no instructions
+- CWE Top 25 quick reference in `AGENT_RULES.md` and the `AGENT_RULES_LITE.md` line did not follow the official 2025 ranking
+- `install.sh` and `install.ps1` still fetched the removed `commands/` files and installed only 8 skills; `install.sh` now stops on download errors (`curl -f`) instead of saving an error page
+- README and `docs/installation.md`: version badge, skills table, policy list, `security-review` description and commands section described the pre-2.0 layout
 
 ## [1.5.7] — 2026-03-24
 
@@ -169,41 +198,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   - `--list` — show available agents, profiles, and skills
   - Interactive mode when invoked with no flags
 - `package.json`, `tsconfig.json`, `src/` — TypeScript CLI source (Node.js 18+)
-
-### Changed
-
-- `README.md` — added `npx` as the recommended (cross-platform) install method in Quick Install
-
-## [Unreleased]
-
-### Added
-
-- **Global installation** (`--global`) — detects installed AI agents and installs security rules to each agent's native global config directory; agents auto-detected by checking config dir presence (`~/.claude`, `~/.codex`, `~/.config/opencode`, `~/.agent`, `~/.github`)
-- **Interactive scope selection** — first question in interactive mode now asks Local vs Global; global mode shows detected agents with option to deselect
-- `checkpoint` skill — create labeled git stash checkpoint before risky operations (was a command, now installable for all agents)
-- `rollback` skill — revert to a previous checkpoint (was a command)
-- `security-review` skill unified — Phase 1 agent analysis (diff vs main + STRIDE threat model), Phase 2 tool scans (sast-scan, secrets-scan, dependency-scan, container-scan, iac-scan), Phase 3 fix-findings; replaces separate skill and command
-- `AgentConfig.globalDir`, `globalConfigPath`, `globalSkillFormat`, `globalDirectories`, `detect()` — enables per-agent global installation paths
-- `detectAgents()` — returns list of agents whose global config directory exists on this machine
 - `skills/README.md` — Skills Design and Creation Guide: anatomy of a `SKILL.md`, step-by-step process to add new skills, design principles (zero deps, one tool per skill, agent-agnostic)
 
 ### Changed
 
+- `README.md` — added `npx` as the recommended (cross-platform) install method in Quick Install
 - `install.sh` and `install.ps1` — `--all` / `-All` now also install security skills to satisfy roadmap v1.3 delivery flow
 - `README.md` — professional rewrite: shields.io badges, stronger value proposition, full Table of Contents, `## Agent Setup` section grouping all 10 agents as `###` sub-headings, Skills table with tool/output columns, Lite profile, Contributing and License footer sections
 - `README.md` — fixed heading "método universal" → "universal method"
 - `README.md` — Quick Install now documents that `--all` includes the skills pack by default
 - `CONTRIBUTING.md` — added section 3 "Add or Improve Security Skills" with link to `skills/README.md`; sections renumbered to maintain correct order (1–5)
 - `ROADMAP.md` — v1.3 (`Security Skills`) moved to Completed with deliverables marked as implemented
-- `SKILLS_LIST` expanded from 8 to 10 skills (added `checkpoint`, `rollback`)
-- All agents now receive skills (including `checkpoint`, `rollback`) — Codex and Antigravity previously received no commands
-
-### Removed
-
-- `commands/` directory — `checkpoint`, `rollback`, `security-review` command moved to skills
-- `CommandFormat` type and `commandFormat` field from `AgentConfig`
-- `COMMANDS_LIST` export from `agents.ts`
-- `installCommands()` from `installer.ts`
 
 ## [1.1.0] — 2026-02-15
 

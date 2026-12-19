@@ -517,7 +517,6 @@ async function installGlobal(opts: InstallOptions): Promise<void> {
     printGlobalSummary(opts, homeDir);
 }
 
-// ─── Step 3b: Commands ───────────────────────────────────────────────
 // ─── Step 3c: Aegis agent ────────────────────────────────────────────
 // OpenCode discovers agents from .opencode/agents/ (per-project)
 // or ~/.config/opencode/agents/ (global). NOT from .claude/agents/.
@@ -590,7 +589,6 @@ function updateGitignore(targetDir: string, opts: InstallOptions): void {
     // Skills
     if (opts.skills) {
         entries.push("skills/");
-        entries.push("commands/");
 
         // Collect unique skill directories per agent
         const skillDirs = new Set<string>();

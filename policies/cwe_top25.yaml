@@ -1,5 +1,5 @@
 # CWE Top 25 Most Dangerous Software Weaknesses 2025
-# Source: MITRE/CISA, January 2026 (CWE List v4.20)
+# Source: MITRE/CISA, released December 11, 2025 (published with CWE List v4.19)
 # Reference: https://cwe.mitre.org/top25/archive/2025/2025_cwe_top25.html
 
 name: CWE Top 25 2025 Prevention Rules

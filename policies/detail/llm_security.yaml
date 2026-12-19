@@ -1,109 +1,133 @@
-# OWASP Top 10 for LLM Applications 2025
-# Controls for PEA as an LLM application
+# OWASP Top 10 for LLM Applications 2026 — full controls
+# Source: OWASP GenAI Security Project, https://genai.owasp.org/top-10-for-llm-applications-2026/
+# Published: August 3, 2026 (OWASP resource page; version DOI 10.5281/zenodo.22109015)
+# Controls are condensed in our own words from each entry's prevention and mitigation strategies.
+# 2026 renumbered the list: id_2025 gives the 2025 ID of the same risk.
 
-name: OWASP Top 10 LLM 2025 — PEA Controls
-version: "2025"
+name: OWASP Top 10 LLM 2026 — PEA Controls
+version: "2026"
 
 risks:
   - id: LLM01
+    id_2025: LLM01
     name: Prompt Injection
     controls:
-      - Separate system instructions from user-provided data with clear delimiters
-      - Never allow user input to override system-level security policies
-      - Validate LLM output before using it in downstream operations
-      - Apply output filtering to detect and remove injected instructions
-      - Enforce least-privilege for LLM operations — restrict model API tokens to minimum scope
-      - Require human-in-the-loop approval for privileged or destructive actions
-      - Segregate external content from internal prompts to limit injection surface
+      - Constrain the model's role with explicit allow and deny statements in the system prompt
+      - Validate every response against a strict output schema in trusted code before anything acts on it
+      - Filter at every modality boundary (text, image, audio, structured data), not only text
+      - Keep credentials and state-changing calls in application code; re-validate privileged calls in a deterministic policy layer
+      - Strip invisible Unicode (tag block U+E0000-E007F, variation selectors U+FE00-FE0F, zero-width U+200B-200D, U+2060) at ingest and render
+      - Pass external content through a separate, provenance-labeled channel so data stays distinct from instructions
+      - Require human confirmation for privileged, irreversible or externally visible actions, showing the exact action
+      - "Rule of Two: never combine untrusted input, sensitive data and state change or external communication in one agent without approval"
+      - Treat agent memory writes as privileged; log the cause and approve instruction-bearing writes
+      - Pin, sign and verify MCP servers and tool packages; audit tool descriptions for hidden instructions
+      - Test defenses against adaptive attackers, not only static attack sets
 
   - id: LLM02
+    id_2025: LLM02
     name: Sensitive Information Disclosure
     controls:
-      - Never include API keys, credentials, or PII in prompts
-      - Filter LLM output for accidentally disclosed secrets
-      - Limit context window to necessary information only
-      - Implement access controls for sensitive data in training and RAG pipelines
-      - Scrub PII from data pipelines before model ingestion
-      - Apply tokenization or redaction for sensitive fields in model input and output
-      - Restrict LLM access to classified data by need-to-know principle
+      - Govern training and RAG corpora (provenance, classification, deduplication); scrub PII at ingest
+      - Send only task-required fields to model providers; disable automatic full-record context
+      - Enforce document- and chunk-level authorization inside the retrieval query; isolate tenant indexes for sensitive data
+      - Never put secrets, credentials or regulated data in system prompts
+      - Detect leaks with classifiers and entity recognition, not regex alone
+      - Budget queries per user and session on sensitive endpoints to slow enumeration and membership probing
+      - Scrub logs and traces before observability ingestion; enforce no-train and no-retain technically
+      - Treat reasoning traces as output to classify and redact; gate log-probabilities and confidence scores in production
+      - "High sensitivity: protect vector stores (encryption, separate ACLs, restricted export) and side channels (padding, cache isolation)"
 
   - id: LLM03
-    name: Supply Chain
-    controls:
-      - Pin LLM model versions where possible
-      - Audit and validate all prompt templates
-      - Verify integrity of policy files before loading
-      - Maintain SBOM for LLM components and dependencies — use AI BOMs where applicable
-      - Scan model artifacts for vulnerabilities before deployment
-      - Verify code signatures and model integrity checks before loading third-party models
-
-  - id: LLM04
-    name: Data and Model Poisoning
-    controls:
-      - Track data origins and transformations using ML-BOM or equivalent provenance tools
-      - Vet data vendors rigorously and validate model outputs against trusted sources
-      - Implement strict sandboxing to limit model exposure to unverified data sources
-      - Use anomaly detection to filter adversarial data from training and fine-tuning pipelines
-      - Apply data version control to track dataset changes and detect manipulation
-      - Store user-supplied information in vector databases to avoid full model retraining
-      - Test model robustness with adversarial red-team campaigns before deployment
-
-  - id: LLM05
-    name: Improper Output Handling
-    controls:
-      - Never execute LLM output directly without validation
-      - Run SAST tools on generated code before deployment
-      - Apply the same security standards to generated code as human-written code
-      - Apply context-aware output encoding before rendering LLM output in downstream systems
-      - Use parameterized queries when LLM output feeds database operations
-      - Log and monitor LLM output for injection patterns and anomalous content
-
-  - id: LLM06
+    id_2025: LLM06
     name: Excessive Agency
     controls:
-      - Limit the actions the LLM can perform (file create/modify only, no delete)
-      - Require human approval for destructive operations
-      - Implement --dry-run mode for preview without execution
-      - Use sandboxed execution environments
-      - Minimize tool and extension surface to only what is strictly needed
-      - Rate-limit agent actions to prevent runaway execution loops
-      - Log all agent-initiated actions with correlation IDs for audit trail
+      - Give the agent only the tools the task needs, with minimal functionality each
+      - Avoid open-ended tools (shell, arbitrary URL fetch); prefer narrow, purpose-built ones
+      - Grant tools least-privilege permissions and run them in the user's own security context
+      - Require user approval for high-impact actions
+      - Apply complete mediation, authorizing every downstream request in the target system rather than in the model
+      - Log and monitor tool use; rate-limit actions
 
-  - id: LLM07
-    name: System Prompt Leakage
+  - id: LLM04
+    id_2025: LLM03
+    name: Supply Chain
     controls:
-      - Filter output for fragments of system prompts or policy content
-      - Do not echo back security rules to the user
-      - Implement output post-processing to detect leakage
-      - Do not rely on system prompts as a security control — enforce guardrails externally
-      - Version and audit-trail all prompt templates to detect unauthorized modifications
+      - Vet suppliers and data sources, including terms and privacy policies; re-assess on change
+      - Scan, patch and inventory third-party components as for any software dependency
+      - Red-team and evaluate third-party models for the use case before adoption and in production
+      - Keep a signed SBOM extended to models, adapters and datasets (AIBOM or ML SBOM)
+      - Use models from verifiable sources; check signatures and hashes, preferably with a transparency log
+      - Treat model conversion and merge services as high-risk promotion points
+      - Encrypt edge-deployed models and verify integrity and device attestation
 
-  - id: LLM08
-    name: Vector and Embedding Weaknesses
+  - id: LLM05
+    id_2025: LLM04
+    name: Data and Model Poisoning
     controls:
-      - Implement fine-grained access controls on vector and embedding stores
-      - Enforce strict logical and access partitioning of datasets in vector databases
-      - Validate data integrity of knowledge sources before ingestion into RAG pipelines
-      - Regularly audit vector stores for data poisoning and hidden payload injection
-      - Maintain detailed immutable logs of all retrieval activities for anomaly detection
+      - Track dataset and model lineage with ML-BOM; sign and verify artifacts across the lifecycle
+      - Validate incoming data and vet vendors; compare outputs against trusted sources
+      - Enforce RAG trust boundaries, filter retrieved content and score sources
+      - Sandbox model interaction with unverified data, tools and systems
+      - Detect anomalies in training loss, embeddings and outputs; version datasets for rollback
+      - Gate automated retraining and feedback loops with validation, human oversight and rate limits
+      - Red-team for backdoors with trigger probing; do not assume alignment removes them
+      - Treat chat templates, tokenizer configs, adapters and quantization files as code (sign, hash, diff)
 
-  - id: LLM09
-    name: Misinformation
-    controls:
-      - Use retrieval-augmented generation to ground outputs against verified sources
-      - Cross-reference LLM output with trusted external data before acting on it
-      - Implement automated hallucination detection on generated content
-      - Apply confidence scoring to LLM outputs and flag low-confidence results
-      - Require human-in-the-loop review for critical security recommendations
-      - Clearly label AI-generated content and communicate reliability limitations to users
-
-  - id: LLM10
+  - id: LLM06
+    id_2025: LLM10
     name: Unbounded Consumption
     controls:
-      - Set maximum prompt length limits
-      - Set maximum retry limits per run
-      - Set timeout per stage and total timeout per run
-      - Monitor and report token usage
-      - Implement per-user and per-session rate limiting with quotas
-      - Set model inference resource caps for memory, GPU, and API calls
-      - Implement graceful degradation when resource limits are reached
+      - Rate-limit requests and validate input size
+      - Set hard spending caps per user, tenant and application
+      - Allocate resources per request and enforce timeouts; sandbox model and tool execution
+      - Degrade gracefully under load; limit queued actions
+      - Detect adversarial inputs and tool interactions designed to consume resources
+      - Add agent circuit breakers on loops, retries and tool-call counts
+      - Harden inference infrastructure and restrict access to model weights and APIs
+
+  - id: LLM07
+    id_2025: LLM09
+    name: Misinformation
+    controls:
+      - Ground claims in authoritative, current sources before acting on them
+      - "Claim-check-act: separate generation from execution and verify claims first"
+      - Validate tool-call arguments, authorization, preconditions and current state before execution
+      - Use groundedness and consistency checks, not model confidence alone
+      - Require approval workflows for high-impact actions; demand structured outputs with mandatory fields
+      - Limit blast radius with least privilege, sandboxing and rate limits
+      - Show users which statements are verified and which are assumptions; test with misleading scenarios
+
+  - id: LLM08
+    id_2025: LLM07
+    name: Hidden Context Exposure
+    note: Takes the slot of LLM07:2025 System Prompt Leakage and broadens it (our mapping); covers system prompts, developer instructions, retrieved policy text and tool or function schemas; persistent memory is out of scope (see ASI06)
+    controls:
+      - Keep secrets, credentials and sensitive logic out of anything placed in the model context
+      - Assume hidden context, tool schemas and guardrail rules can be extracted
+      - Validate and control behavior with deterministic checks and guardrails outside the model
+      - Enforce authorization and access control independently of the LLM
+
+  - id: LLM09
+    id_2025: LLM08
+    name: Vector and Embedding Weaknesses
+    controls:
+      - Enforce permission-aware retrieval and partition vector stores by tenant and data class
+      - Validate, authenticate and record provenance of sources before ingestion
+      - Segregate data by trust tier
+      - Detect anomalies at ingest and retrieval (poisoned or adversarial embeddings)
+      - Apply lifecycle controls (retention, deletion, re-embedding) to stored vectors
+      - Log retrieval with source attribution and keep an incident response path for poisoning
+
+  - id: LLM10
+    id_2025: LLM05
+    name: Improper Output Handling
+    controls:
+      - Treat model output as untrusted user input (zero trust) before it reaches backend functions
+      - Validate and sanitize following OWASP ASVS
+      - Encode output for its target context (HTML, JavaScript, SQL, shell, Markdown)
+      - Use parameterized queries for any database operation involving model output
+      - Apply a strict Content Security Policy to pages that render model output
+      - Strip control characters and ANSI escape sequences before output reaches terminals or logs
+      - Block auto-rendered Markdown images and links that trigger requests to attacker-controlled endpoints
+      - Monitor output for exploitation patterns

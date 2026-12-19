@@ -7,7 +7,8 @@ standards:
   - OWASP ASVS 5.0
   - CWE/SANS Top 25 2025
   - NIST SP 800-218 (SSDF)
-  - OWASP Top 10 LLM 2025
+  - OWASP Top 10 LLM 2026
+  - OWASP Top 10 for Agentic Applications 2026
 
 rules:
   input_validation:
