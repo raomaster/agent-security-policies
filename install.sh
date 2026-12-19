@@ -176,7 +176,7 @@ fi
 
 # policies/
 mkdir -p "$TARGET_DIR/policies"
-for policy in base_policy.yaml owasp_asvs.yaml owasp_masvs.yaml cwe_top25.yaml llm_security.yaml owasp_proactive_controls.yaml; do
+for policy in base_policy.yaml owasp_asvs.yaml owasp_masvs.yaml cwe_top25.yaml llm_security.yaml owasp_proactive_controls.yaml owasp_secure_headers.yaml; do
   if [[ -f "$TARGET_DIR/policies/$policy" ]]; then
     warn "policies/$policy already exists — skipping"
   else
@@ -211,7 +211,8 @@ Reference policies/ for detailed YAML security rulesets:
 - policies/owasp_asvs.yaml — ASVS 5.0.0 (V1-V17)
 - policies/cwe_top25.yaml — CWE/SANS Top 25 2025
 - policies/llm_security.yaml — OWASP LLM Top 10 2025
-- policies/owasp_proactive_controls.yaml — OWASP Proactive Controls 2024 (C1-C10)"
+- policies/owasp_proactive_controls.yaml — OWASP Proactive Controls 2024 (C1-C10)
+- policies/owasp_secure_headers.yaml — OWASP Secure Headers (HTTP response headers)"
 
 IFS=',' read -ra AGENT_LIST <<< "$AGENTS"
 for agent in "${AGENT_LIST[@]}"; do

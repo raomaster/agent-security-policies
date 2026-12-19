@@ -226,28 +226,28 @@ Rate each finding:
 | 1 | CWE-79 | XSS | Output encoding, CSP |
 | 2 | CWE-89 | SQL Injection | Parameterized queries |
 | 3 | CWE-352 | CSRF | Anti-CSRF tokens, SameSite |
-| 4 | CWE-22 | Path Traversal | Canonical path validation |
-| 5 | CWE-125 | Out-of-bounds Read | Bounds checking |
-| 6 | CWE-78 | OS Command Injection | shell=False, validate args |
+| 4 | CWE-862 | Missing Authorization | Check every request |
+| 5 | CWE-787 | Out-of-bounds Write | Bounds checking, memory-safe langs |
+| 6 | CWE-22 | Path Traversal | Canonical path validation |
 | 7 | CWE-416 | Use After Free | Smart pointers, memory-safe langs |
-| 8 | CWE-862 | Missing Authorization | Check every request |
-| 9 | CWE-287 | Improper Authentication | Proven auth libs, MFA |
-| 10 | CWE-20 | Improper Input Validation | Allowlists at trust boundaries |
-| 11 | CWE-306 | Missing Auth for Critical Function | Require auth everywhere |
-| 12 | CWE-502 | Insecure Deserialization | Use safe formats (JSON) |
-| 13 | CWE-269 | Improper Privilege Management | Least privilege |
-| 14 | CWE-863 | Incorrect Authorization | Test with multiple roles |
-| 15 | CWE-476 | NULL Pointer Dereference | Null checks, Optional types |
-| 16 | CWE-798 | Hardcoded Credentials | Env vars, secret managers |
-| 17 | CWE-190 | Integer Overflow | Range validation |
-| 18 | CWE-434 | Unrestricted File Upload | Type/size/content validation |
-| 19 | CWE-200 | Sensitive Info Exposure | Classify, encrypt, minimize |
-| 20 | CWE-77 | Command Injection | Parameterized APIs |
-| 21 | CWE-918 | SSRF | URL allowlisting |
-| 22 | CWE-362 | Race Condition | Atomic ops, locking |
-| 23 | CWE-611 | XXE | Disable external entities |
-| 24 | CWE-119 | Buffer Overflow | Memory-safe languages |
-| 25 | CWE-94 | Code Injection | Never eval untrusted input |
+| 8 | CWE-125 | Out-of-bounds Read | Bounds checking |
+| 9 | CWE-78 | OS Command Injection | shell=False, validate args |
+| 10 | CWE-94 | Code Injection | Never eval untrusted input |
+| 11 | CWE-120 | Classic Buffer Overflow | Bounded copies, memory-safe langs |
+| 12 | CWE-434 | Unrestricted File Upload | Type/size/content validation |
+| 13 | CWE-476 | NULL Pointer Dereference | Null checks, Optional types |
+| 14 | CWE-121 | Stack-based Buffer Overflow | Bounds checks, stack protections |
+| 15 | CWE-502 | Insecure Deserialization | Use safe formats (JSON) |
+| 16 | CWE-122 | Heap-based Buffer Overflow | Bounds checks, memory-safe langs |
+| 17 | CWE-863 | Incorrect Authorization | Test with multiple roles |
+| 18 | CWE-20 | Improper Input Validation | Allowlists at trust boundaries |
+| 19 | CWE-284 | Improper Access Control | Deny by default, least privilege |
+| 20 | CWE-200 | Sensitive Info Exposure | Classify, encrypt, minimize |
+| 21 | CWE-306 | Missing Auth for Critical Function | Require auth everywhere |
+| 22 | CWE-918 | SSRF | URL allowlist, block internal ranges |
+| 23 | CWE-77 | Command Injection | Parameterized APIs |
+| 24 | CWE-639 | Authorization Bypass via User-Controlled Key (IDOR) | Object-level authorization checks |
+| 25 | CWE-770 | Allocation Without Limits | Quotas, rate limits, timeouts |
 
 ---
 

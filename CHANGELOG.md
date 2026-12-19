@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+
+- `policies/owasp_secure_headers.yaml` — OWASP Secure Headers Project rules (headers to add and to remove), installed with every profile
+
+### Changed
+
+- `policies/cwe_top25.yaml` — aligned with the official MITRE CWE Top 25 2025 ranking (CWE List v4.20); `AGENT_RULES.md` quick reference and the `AGENT_RULES_LITE.md` line follow the same order, guarded by a consistency test
+- `policies/llm_security.yaml` — now covers all ten OWASP LLM Top 10 2025 risks (adds LLM04, LLM08, LLM09)
+- `policies/owasp_masvs.yaml` — rewritten around the 24 official MASVS 2.1.0 controls per category
+
 ## [1.5.7] — 2026-03-24
 
 ### Added

@@ -164,8 +164,9 @@ All files reference `AGENT_RULES.md` with key rules inline. Non-destructive — 
 │   ├── owasp_asvs.yaml         ← ASVS 5.0.0 checklist (V1-V17)
 │   ├── owasp_masvs.yaml        ← MASVS 2.1.0 controls (mobile only)
 │   ├── owasp_proactive_controls.yaml ← Proactive Controls 2024 (C1-C10)
-│   ├── cwe_top25.yaml          ← 25 CWE/SANS 2025 prevention rules
-│   └── llm_security.yaml       ← OWASP LLM Top 10 2025 controls
+│   ├── cwe_top25.yaml          ← CWE Top 25 2025 prevention rules (MITRE ranking)
+│   ├── llm_security.yaml       ← OWASP LLM Top 10 2025 controls (LLM01-LLM10)
+│   └── owasp_secure_headers.yaml ← OWASP Secure Headers (add/remove HTTP headers)
 ├── skills/                     ← 🚀 Executable Agent Security Skills
 │   ├── sast-scan/              ← Code vulnerabilities via Semgrep
 │   ├── secrets-scan/           ← Hardcoded credentials via Gitleaks

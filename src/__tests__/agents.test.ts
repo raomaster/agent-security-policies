@@ -279,11 +279,18 @@ describe("PROFILES", () => {
 });
 
 describe("POLICY_FILES", () => {
-    it("lists all 6 policy files", () => {
-        expect(POLICY_FILES).toHaveLength(6);
+    it("lists all 7 policy files", () => {
+        expect(POLICY_FILES).toHaveLength(7);
         expect(POLICY_FILES).toContain("base_policy.yaml");
         expect(POLICY_FILES).toContain("owasp_asvs.yaml");
         expect(POLICY_FILES).toContain("owasp_proactive_controls.yaml");
+        expect(POLICY_FILES).toContain("owasp_secure_headers.yaml");
+    });
+
+    it("every listed policy file exists in policies/", () => {
+        for (const policy of POLICY_FILES) {
+            expect(fs.existsSync(path.join(process.cwd(), "policies", policy))).toBe(true);
+        }
     });
 });
 

@@ -152,6 +152,7 @@ Reference policies/ for detailed YAML security rulesets:
 - policies/cwe_top25.yaml - CWE/SANS Top 25 2025
 - policies/llm_security.yaml - OWASP LLM Top 10 2025
 - policies/owasp_proactive_controls.yaml - OWASP Proactive Controls 2024 (C1-C10)
+- policies/owasp_secure_headers.yaml - OWASP Secure Headers (HTTP response headers)
 "@
 
 # --- Step 1: Copy core files ---
@@ -185,7 +186,7 @@ if ($RuleProfile -eq "lite" -and -not (Test-Path "$TargetDir\AGENT_RULES.md")) {
 $PoliciesDir = Join-Path $TargetDir "policies"
 if (-not (Test-Path $PoliciesDir)) { New-Item -ItemType Directory -Path $PoliciesDir -Force | Out-Null }
 
-$PolicyFiles = @("base_policy.yaml", "owasp_asvs.yaml", "owasp_masvs.yaml", "cwe_top25.yaml", "llm_security.yaml", "owasp_proactive_controls.yaml")
+$PolicyFiles = @("base_policy.yaml", "owasp_asvs.yaml", "owasp_masvs.yaml", "cwe_top25.yaml", "llm_security.yaml", "owasp_proactive_controls.yaml", "owasp_secure_headers.yaml")
 foreach ($policy in $PolicyFiles) {
     $dest = Join-Path $PoliciesDir $policy
     if (Test-Path $dest) {

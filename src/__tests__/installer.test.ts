@@ -459,9 +459,10 @@ describe("install() — opencode vanilla (no skills, no omo)", () => {
         expect(fs.existsSync(path.join(tmpDir, "policies"))).toBe(true);
     });
 
-    it("copies all 6 policy files", () => {
+    it("copies all 7 policy files", () => {
         const policies = fs.readdirSync(path.join(tmpDir, "policies"));
-        expect(policies).toHaveLength(6);
+        expect(policies).toHaveLength(7);
+        expect(policies).toContain("owasp_secure_headers.yaml");
     });
 
     it("creates .claude/rules/security.md", () => {
@@ -930,9 +931,10 @@ describe("install() — profile: lite", () => {
         });
 
         it("contains all 25 CWE entries", () => {
-            const cwes = [79, 89, 352, 22, 125, 78, 416, 862, 287, 20,
-                          306, 502, 269, 863, 476, 798, 190, 434, 200, 77,
-                          918, 362, 611, 119, 94];
+            // Official MITRE CWE Top 25 2025 ranking (same order as policies/cwe_top25.yaml)
+            const cwes = [79, 89, 352, 862, 787, 22, 416, 125, 78, 94,
+                          120, 434, 476, 121, 502, 122, 863, 20, 284, 200,
+                          306, 918, 77, 639, 770];
             for (const cwe of cwes) {
                 expect(content).toMatch(new RegExp(`\\b${cwe}\\b`));
             }

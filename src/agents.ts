@@ -241,7 +241,8 @@ Reference policies/ for detailed YAML security rulesets:
 - policies/owasp_asvs.yaml — ASVS 5.0.0 (V1-V17)
 - policies/cwe_top25.yaml — CWE/SANS Top 25 2025
 - policies/llm_security.yaml — OWASP LLM Top 10 2025
-- policies/owasp_proactive_controls.yaml — OWASP Proactive Controls 2024 (C1-C10)`;
+- policies/owasp_proactive_controls.yaml — OWASP Proactive Controls 2024 (C1-C10)
+- policies/owasp_secure_headers.yaml — OWASP Secure Headers (HTTP response headers)`;
 
 export const POLICY_FILES = [
     "base_policy.yaml",
@@ -250,6 +251,7 @@ export const POLICY_FILES = [
     "cwe_top25.yaml",
     "llm_security.yaml",
     "owasp_proactive_controls.yaml",
+    "owasp_secure_headers.yaml",
 ];
 
 export function getAgentById(id: string): AgentConfig | undefined {
