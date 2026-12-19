@@ -58,5 +58,5 @@ FAIL: any CRITICAL or ≥3 HIGH · CONDITIONAL: 1-2 HIGH or ≥3 MEDIUM · PASS:
 
 Más detalle:
 1. [AGENT_RULES.md](AGENT_RULES.md) — full rules, examples, criteria
-2. `policies/*.yaml` — ASVS, CWE Top25, LLM, Proactive Controls, MASVS, Secure Headers
+2. `policies/*.yaml` — ASVS, CWE Top25, LLM, Proactive Controls, MASVS, Secure Headers. Read only when relevant; `policies/detail/` only for one item
 3. Fuentes: [ASVS 5.0.0](https://owasp.org/www-project-application-security-verification-standard/) · [CWE Top25](https://cwe.mitre.org/top25/) · [NIST SSDF](https://csrc.nist.gov/publications/detail/sp/800-218/final) · [OWASP LLM Top10](https://owasp.org/www-project-top-10-for-large-language-model-applications/) · [Proactive Controls](https://owasp.org/www-project-proactive-controls/) · [SLSA](https://slsa.dev/) · [NIST AI RMF](https://www.nist.gov/artificial-intelligence/ai-risk-management-framework)

@@ -185,6 +185,17 @@ for policy in base_policy.yaml owasp_asvs.yaml owasp_masvs.yaml cwe_top25.yaml l
   fi
 done
 
+# policies/detail/ — full guidance for summarized policies, read only on demand
+mkdir -p "$TARGET_DIR/policies/detail"
+for policy in llm_security.yaml owasp_masvs.yaml owasp_secure_headers.yaml; do
+  if [[ -f "$TARGET_DIR/policies/detail/$policy" ]]; then
+    warn "policies/detail/$policy already exists — skipping"
+  else
+    fetch_file "policies/detail/$policy" "$TARGET_DIR/policies/detail/$policy"
+    ok "policies/detail/$policy"
+  fi
+done
+
 # ─── Step 2: Generate agent-specific configs ─────────────────────────
 
 # Read AGENT_RULES.md content for inline injection
@@ -206,7 +217,8 @@ Key mandatory rules:
 - STRIDE threat model for new features
 - Apply OWASP Proactive Controls 2024 (C1-C10) to every new feature
 
-Reference policies/ for detailed YAML security rulesets:
+Reference policies/ for detailed YAML security rulesets. Read a policy only when the task touches its topic.
+Summarized policies point to policies/detail/<name>.yaml; open the detail only for the specific item you need.
 - policies/base_policy.yaml — 11 security domains
 - policies/owasp_asvs.yaml — ASVS 5.0.0 (V1-V17)
 - policies/cwe_top25.yaml — CWE/SANS Top 25 2025

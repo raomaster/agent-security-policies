@@ -1,109 +1,19 @@
-# OWASP Top 10 for LLM Applications 2025
-# Controls for PEA as an LLM application
+# OWASP Top 10 for LLM Applications 2025 — summary
+# Read this first. Full controls per risk: policies/detail/llm_security.yaml
+# Open the detail file only for the risk you are reviewing or fixing.
 
-name: OWASP Top 10 LLM 2025 — PEA Controls
+name: OWASP Top 10 LLM 2025 — PEA Controls (summary)
 version: "2025"
+detail: policies/detail/llm_security.yaml
 
 risks:
-  - id: LLM01
-    name: Prompt Injection
-    controls:
-      - Separate system instructions from user-provided data with clear delimiters
-      - Never allow user input to override system-level security policies
-      - Validate LLM output before using it in downstream operations
-      - Apply output filtering to detect and remove injected instructions
-      - Enforce least-privilege for LLM operations — restrict model API tokens to minimum scope
-      - Require human-in-the-loop approval for privileged or destructive actions
-      - Segregate external content from internal prompts to limit injection surface
-
-  - id: LLM02
-    name: Sensitive Information Disclosure
-    controls:
-      - Never include API keys, credentials, or PII in prompts
-      - Filter LLM output for accidentally disclosed secrets
-      - Limit context window to necessary information only
-      - Implement access controls for sensitive data in training and RAG pipelines
-      - Scrub PII from data pipelines before model ingestion
-      - Apply tokenization or redaction for sensitive fields in model input and output
-      - Restrict LLM access to classified data by need-to-know principle
-
-  - id: LLM03
-    name: Supply Chain
-    controls:
-      - Pin LLM model versions where possible
-      - Audit and validate all prompt templates
-      - Verify integrity of policy files before loading
-      - Maintain SBOM for LLM components and dependencies — use AI BOMs where applicable
-      - Scan model artifacts for vulnerabilities before deployment
-      - Verify code signatures and model integrity checks before loading third-party models
-
-  - id: LLM04
-    name: Data and Model Poisoning
-    controls:
-      - Track data origins and transformations using ML-BOM or equivalent provenance tools
-      - Vet data vendors rigorously and validate model outputs against trusted sources
-      - Implement strict sandboxing to limit model exposure to unverified data sources
-      - Use anomaly detection to filter adversarial data from training and fine-tuning pipelines
-      - Apply data version control to track dataset changes and detect manipulation
-      - Store user-supplied information in vector databases to avoid full model retraining
-      - Test model robustness with adversarial red-team campaigns before deployment
-
-  - id: LLM05
-    name: Improper Output Handling
-    controls:
-      - Never execute LLM output directly without validation
-      - Run SAST tools on generated code before deployment
-      - Apply the same security standards to generated code as human-written code
-      - Apply context-aware output encoding before rendering LLM output in downstream systems
-      - Use parameterized queries when LLM output feeds database operations
-      - Log and monitor LLM output for injection patterns and anomalous content
-
-  - id: LLM06
-    name: Excessive Agency
-    controls:
-      - Limit the actions the LLM can perform (file create/modify only, no delete)
-      - Require human approval for destructive operations
-      - Implement --dry-run mode for preview without execution
-      - Use sandboxed execution environments
-      - Minimize tool and extension surface to only what is strictly needed
-      - Rate-limit agent actions to prevent runaway execution loops
-      - Log all agent-initiated actions with correlation IDs for audit trail
-
-  - id: LLM07
-    name: System Prompt Leakage
-    controls:
-      - Filter output for fragments of system prompts or policy content
-      - Do not echo back security rules to the user
-      - Implement output post-processing to detect leakage
-      - Do not rely on system prompts as a security control — enforce guardrails externally
-      - Version and audit-trail all prompt templates to detect unauthorized modifications
-
-  - id: LLM08
-    name: Vector and Embedding Weaknesses
-    controls:
-      - Implement fine-grained access controls on vector and embedding stores
-      - Enforce strict logical and access partitioning of datasets in vector databases
-      - Validate data integrity of knowledge sources before ingestion into RAG pipelines
-      - Regularly audit vector stores for data poisoning and hidden payload injection
-      - Maintain detailed immutable logs of all retrieval activities for anomaly detection
-
-  - id: LLM09
-    name: Misinformation
-    controls:
-      - Use retrieval-augmented generation to ground outputs against verified sources
-      - Cross-reference LLM output with trusted external data before acting on it
-      - Implement automated hallucination detection on generated content
-      - Apply confidence scoring to LLM outputs and flag low-confidence results
-      - Require human-in-the-loop review for critical security recommendations
-      - Clearly label AI-generated content and communicate reliability limitations to users
-
-  - id: LLM10
-    name: Unbounded Consumption
-    controls:
-      - Set maximum prompt length limits
-      - Set maximum retry limits per run
-      - Set timeout per stage and total timeout per run
-      - Monitor and report token usage
-      - Implement per-user and per-session rate limiting with quotas
-      - Set model inference resource caps for memory, GPU, and API calls
-      - Implement graceful degradation when resource limits are reached
+  - LLM01 Prompt Injection: separate instructions from untrusted data; untrusted input never overrides policy; human approval for privileged actions
+  - LLM02 Sensitive Information Disclosure: no secrets or PII in prompts; filter output for leaked secrets; need-to-know access in RAG
+  - LLM03 Supply Chain: pin model versions; verify integrity of models, templates and policy files; keep an AI BOM
+  - LLM04 Data and Model Poisoning: track data provenance; vet data sources; red-team model robustness
+  - LLM05 Improper Output Handling: never execute output unvalidated; encode for the target context; parameterized queries
+  - LLM06 Excessive Agency: minimal tools and permissions; human approval for destructive actions; sandbox and log agent actions
+  - LLM07 System Prompt Leakage: prompts are not a security control; enforce guardrails outside the model; filter prompt fragments
+  - LLM08 Vector and Embedding Weaknesses: access control and partitioning in vector stores; validate sources before ingestion
+  - LLM09 Misinformation: ground output in verified sources; flag low confidence; human review of critical advice
+  - LLM10 Unbounded Consumption: limits on prompt size, retries, time and tokens; per-user rate limits

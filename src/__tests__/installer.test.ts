@@ -12,7 +12,7 @@ import {
     install,
     detectAgents,
 } from "../installer.js";
-import { AEGIS_AGENT_CONTENT, generateAegisContent } from "../agents.js";
+import { AEGIS_AGENT_CONTENT, generateAegisContent, POLICY_DETAIL_FILES } from "../agents.js";
 
 // Silence all installer output
 beforeEach(() => {
@@ -460,9 +460,14 @@ describe("install() — opencode vanilla (no skills, no omo)", () => {
     });
 
     it("copies all 7 policy files", () => {
-        const policies = fs.readdirSync(path.join(tmpDir, "policies"));
+        const policies = fs.readdirSync(path.join(tmpDir, "policies")).filter((f) => f.endsWith(".yaml"));
         expect(policies).toHaveLength(7);
         expect(policies).toContain("owasp_secure_headers.yaml");
+    });
+
+    it("copies the detail file of every summarized policy to policies/detail/", () => {
+        const details = fs.readdirSync(path.join(tmpDir, "policies", "detail")).sort();
+        expect(details).toEqual([...POLICY_DETAIL_FILES].sort());
     });
 
     it("creates .claude/rules/security.md", () => {

@@ -1,176 +1,34 @@
-# OWASP MASVS 2.1.0 — Mobile Application Security Verification Standard
-# Source: https://mas.owasp.org/MASVS/
-# Version: 2.1.0 (Released January 18, 2024)
-# Categories: 8 | Controls: 24
-# Scope: Mobile applications (Android/iOS) and mobile SDKs
-# Note: v2.0.0 removed verification levels (L1/L2/R). Testing profiles now in MASTG/MASWE.
+# OWASP MASVS 2.1.0 — summary (mobile apps and SDKs only)
+# Read this first. Checks and testing guidance per category: policies/detail/owasp_masvs.yaml
+# Open the detail file only for the category you are reviewing or fixing.
 
-name: OWASP MASVS 2.1.0 Controls
+name: OWASP MASVS 2.1.0 Controls (summary)
 version: "2.1.0"
 scope: mobile
+detail: policies/detail/owasp_masvs.yaml
 
-categories:
-  - id: MASVS-STORAGE
-    name: Storage
-    description: >
-      Secure storage of sensitive data on a device (data-at-rest). Covers intentional
-      storage in private/public locations and unintentional leaks via APIs, backups, or logs.
-    controls:
-      - id: MASVS-STORAGE-1
-        statement: "The app securely stores sensitive data."
-      - id: MASVS-STORAGE-2
-        statement: "The app prevents leakage of sensitive data."
-    checks:
-      - Sensitive data is minimized and stored using platform-protected storage (Keystore/Keychain)
-      - Cached data, logs, and backups do not expose secrets or sensitive user data
-      - Local data lifecycle supports secure deletion and retention limits
-      - Clipboard, screenshots, and keyboard cache do not retain sensitive input
-      - Data stored in external/shared storage is not sensitive or is encrypted
-
-  - id: MASVS-CRYPTO
-    name: Cryptography
-    description: >
-      Cryptographic functionality used to protect sensitive data. Ensures the app uses
-      cryptography according to industry best practices (NIST SP 800-175B, SP 800-57).
-    controls:
-      - id: MASVS-CRYPTO-1
-        statement: "The app employs current strong cryptography and uses it according to industry best practices."
-      - id: MASVS-CRYPTO-2
-        statement: "The app performs key management according to industry best practices."
-    checks:
-      - Cryptography uses approved platform APIs and modern algorithms (AES-256, SHA-256+, Ed25519)
-      - Key generation, storage, and rotation follow platform security primitives
-      - Insecure algorithms (MD5, SHA-1, DES, RC4, ECB) and custom crypto are prohibited
-      - IVs are random and never reused; padding is appropriate (no PKCS5 with ECB)
-      - Cryptographic keys are protected at rest and not hardcoded in source
-
-  - id: MASVS-AUTH
-    name: Authentication and Authorization
-    description: >
-      Authentication and authorization mechanisms used by the mobile app. Covers remote
-      authentication protocols, local authentication (biometrics, PIN), and step-up auth.
-    controls:
-      - id: MASVS-AUTH-1
-        statement: "The app uses secure authentication and authorization protocols and follows the relevant best practices."
-      - id: MASVS-AUTH-2
-        statement: "The app performs local authentication securely according to the platform best practices."
-      - id: MASVS-AUTH-3
-        statement: "The app secures sensitive operations with additional authentication."
-    checks:
-      - Authentication uses proven protocols (OAuth 2.0, OIDC) with secure grant types
-      - Biometric authentication uses cryptographic binding (not event-based)
-      - Biometric keys are invalidated on new enrollment changes
-      - Session tokens are protected in storage and have proper lifecycle (expiry, revocation)
-      - Step-up authentication is required for sensitive operations (payments, profile changes)
-      - Fallback to non-biometric credentials is restricted for high-value transactions
-
-  - id: MASVS-NETWORK
-    name: Network Communication
-    description: >
-      Secure network communication between the mobile app and remote endpoints (data-in-transit).
-      Focuses on TLS enforcement, certificate validation, and identity pinning.
-    controls:
-      - id: MASVS-NETWORK-1
-        statement: "The app secures all network traffic according to the current best practices."
-      - id: MASVS-NETWORK-2
-        statement: "The app performs identity pinning for all remote endpoints under the developer's control."
-    checks:
-      - TLS 1.2+ is enforced with proper certificate validation and no insecure bypasses
-      - Network Security Configuration (Android) / ATS (iOS) disallows cleartext traffic
-      - Certificate pinning is implemented for critical endpoints with valid expiration dates
-      - Custom TrustManagers and SSL error handlers do not weaken validation
-      - GMS Security Provider is updated (Android) to patch known TLS vulnerabilities
-      - No sensitive data is transmitted over unencrypted channels
-
-  - id: MASVS-PLATFORM
-    name: Platform Interaction
-    description: >
-      Secure interaction with the underlying mobile platform and other installed apps.
-      Covers IPC mechanisms, WebViews, and UI security (screenshots, notifications).
-    controls:
-      - id: MASVS-PLATFORM-1
-        statement: "The app uses IPC mechanisms securely."
-      - id: MASVS-PLATFORM-2
-        statement: "The app uses WebViews securely."
-      - id: MASVS-PLATFORM-3
-        statement: "The app uses the user interface securely."
-    checks:
-      - IPC (Intents, URL schemes, deep links) validates input and restricts exported components
-      - ContentProviders enforce proper permissions and prevent SQL injection
-      - PendingIntents use FLAG_IMMUTABLE and explicit targets
-      - WebViews disable JavaScript when not needed and restrict file/content access
-      - JavaScript bridges validate origin and minimize exposed interface
-      - Sensitive UI data is protected from screenshots (FLAG_SECURE / screenshot prevention)
-      - Notifications do not expose sensitive content (OTP, account details) on lock screen
-      - Overlay/tapjacking protection is implemented for security-critical screens
-
-  - id: MASVS-CODE
-    name: Code Quality
-    description: >
-      Security best practices for data processing and keeping the app up-to-date.
-      Covers input validation, safe deserialization, dependency management, and build hardening.
-    controls:
-      - id: MASVS-CODE-1
-        statement: "The app requires an up-to-date platform version."
-      - id: MASVS-CODE-2
-        statement: "The app has a mechanism for enforcing app updates."
-      - id: MASVS-CODE-3
-        statement: "The app only uses software components without known vulnerabilities."
-      - id: MASVS-CODE-4
-        statement: "The app validates and sanitizes all untrusted inputs."
-    checks:
-      - Target SDK version and minimum SDK version are current (not outdated)
-      - App implements enforced updating mechanism for critical security patches
-      - Third-party dependencies are pinned, audited for CVEs, and kept current
-      - All untrusted input (IPC, network, files, UI) is validated before processing
-      - Deserialization of untrusted data is avoided; safe formats (JSON) preferred
-      - Debug artifacts (StrictMode, debuggable flag, verbose logging) removed in release
-      - Binary protections (PIE, stack canaries, ARC) are enabled
-      - SQL injection is prevented in ContentProviders and local databases
-
-  - id: MASVS-RESILIENCE
-    name: Resilience Against Reverse Engineering and Tampering
-    description: >
-      Defense-in-depth measures including code obfuscation, anti-debugging, anti-tampering,
-      and RASP. These add layers of protection but their absence is not a vulnerability per se.
-    controls:
-      - id: MASVS-RESILIENCE-1
-        statement: "The app validates the integrity of the platform."
-      - id: MASVS-RESILIENCE-2
-        statement: "The app implements anti-tampering mechanisms."
-      - id: MASVS-RESILIENCE-3
-        statement: "The app implements anti-static analysis mechanisms."
-      - id: MASVS-RESILIENCE-4
-        statement: "The app implements anti-dynamic analysis techniques."
-    checks:
-      - Root/jailbreak detection is implemented and blocks sensitive operations
-      - App integrity verification (signature, resources) detects repackaging
-      - Code obfuscation hinders static analysis (ProGuard/R8, Swift obfuscation)
-      - Anti-debugging techniques detect attached debuggers and instrumentation tools
-      - Runtime hook detection (Frida, Xposed, Substrate) is present
-      - Device attestation (Play Integrity API / App Attest) validates environment
-      - Emulator detection prevents execution in simulated environments
-
-  - id: MASVS-PRIVACY
-    name: Privacy
-    description: >
-      Privacy controls to protect user privacy. Provides a baseline for app-centric privacy
-      — not exhaustive; complements GDPR, ENISA, and other regulatory frameworks.
-      Added in MASVS v2.1.0.
-    controls:
-      - id: MASVS-PRIVACY-1
-        statement: "The app minimizes access to sensitive data and resources."
-      - id: MASVS-PRIVACY-2
-        statement: "The app prevents identification of the user."
-      - id: MASVS-PRIVACY-3
-        statement: "The app is transparent about data collection and usage."
-      - id: MASVS-PRIVACY-4
-        statement: "The app offers user control over their data."
-    checks:
-      - App requests only permissions necessary for declared functionality (least-privilege)
-      - Unique identifiers (IMEI, IDFA, Android ID) are not used for user tracking
-      - Third-party SDKs and trackers are disclosed and consent-gated
-      - Privacy policy accurately reflects actual data collection and sharing practices
-      - Users can access, export, and delete their data (data subject rights)
-      - Keyboard caching is disabled for sensitive input fields
-      - Analytics and crash reporting do not collect PII without explicit consent
+controls:
+  - MASVS-STORAGE-1: The app securely stores sensitive data.
+  - MASVS-STORAGE-2: The app prevents leakage of sensitive data.
+  - MASVS-CRYPTO-1: The app employs current strong cryptography and uses it according to industry best practices.
+  - MASVS-CRYPTO-2: The app performs key management according to industry best practices.
+  - MASVS-AUTH-1: The app uses secure authentication and authorization protocols and follows the relevant best practices.
+  - MASVS-AUTH-2: The app performs local authentication securely according to the platform best practices.
+  - MASVS-AUTH-3: The app secures sensitive operations with additional authentication.
+  - MASVS-NETWORK-1: The app secures all network traffic according to the current best practices.
+  - MASVS-NETWORK-2: The app performs identity pinning for all remote endpoints under the developer's control.
+  - MASVS-PLATFORM-1: The app uses IPC mechanisms securely.
+  - MASVS-PLATFORM-2: The app uses WebViews securely.
+  - MASVS-PLATFORM-3: The app uses the user interface securely.
+  - MASVS-CODE-1: The app requires an up-to-date platform version.
+  - MASVS-CODE-2: The app has a mechanism for enforcing app updates.
+  - MASVS-CODE-3: The app only uses software components without known vulnerabilities.
+  - MASVS-CODE-4: The app validates and sanitizes all untrusted inputs.
+  - MASVS-RESILIENCE-1: The app validates the integrity of the platform.
+  - MASVS-RESILIENCE-2: The app implements anti-tampering mechanisms.
+  - MASVS-RESILIENCE-3: The app implements anti-static analysis mechanisms.
+  - MASVS-RESILIENCE-4: The app implements anti-dynamic analysis techniques.
+  - MASVS-PRIVACY-1: The app minimizes access to sensitive data and resources.
+  - MASVS-PRIVACY-2: The app prevents identification of the user.
+  - MASVS-PRIVACY-3: The app is transparent about data collection and usage.
+  - MASVS-PRIVACY-4: The app offers user control over their data.

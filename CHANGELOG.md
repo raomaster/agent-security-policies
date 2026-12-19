@@ -9,12 +9,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - `policies/owasp_secure_headers.yaml` — OWASP Secure Headers Project rules (headers to add and to remove), installed with every profile
+- `policies/detail/` — full guidance for summarized policies, installed alongside them
 
 ### Changed
 
 - `policies/cwe_top25.yaml` — aligned with the official MITRE CWE Top 25 2025 ranking (CWE List v4.20); `AGENT_RULES.md` quick reference and the `AGENT_RULES_LITE.md` line follow the same order, guarded by a consistency test
 - `policies/llm_security.yaml` — now covers all ten OWASP LLM Top 10 2025 risks (adds LLM04, LLM08, LLM09)
 - `policies/owasp_masvs.yaml` — rewritten around the 24 official MASVS 2.1.0 controls per category
+- Two-level policies: `llm_security.yaml`, `owasp_masvs.yaml` and `owasp_secure_headers.yaml` in `policies/` are short summaries (~400-650 tokens) read first; their full guidance lives in `policies/detail/` and is opened only for the item at hand. Tests keep each summary under budget and complete against its detail file
 
 ## [1.5.7] — 2026-03-24
 

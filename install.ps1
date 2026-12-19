@@ -146,7 +146,8 @@ Key mandatory rules:
 - STRIDE threat model for new features
 - Apply OWASP Proactive Controls 2024 (C1-C10) to every new feature
 
-Reference policies/ for detailed YAML security rulesets:
+Reference policies/ for detailed YAML security rulesets. Read a policy only when the task touches its topic.
+Summarized policies point to policies/detail/<name>.yaml; open the detail only for the specific item you need.
 - policies/base_policy.yaml - 11 security domains
 - policies/owasp_asvs.yaml - ASVS 5.0.0 (V1-V17)
 - policies/cwe_top25.yaml - CWE/SANS Top 25 2025
@@ -195,6 +196,21 @@ foreach ($policy in $PolicyFiles) {
     else {
         Get-PolicyFile "policies/$policy" $dest
         Write-Ok "policies/$policy"
+    }
+}
+
+# policies/detail/ - full guidance for summarized policies, read only on demand
+$DetailDir = Join-Path $PoliciesDir "detail"
+if (-not (Test-Path $DetailDir)) { New-Item -ItemType Directory -Path $DetailDir -Force | Out-Null }
+$PolicyDetailFiles = @("llm_security.yaml", "owasp_masvs.yaml", "owasp_secure_headers.yaml")
+foreach ($policy in $PolicyDetailFiles) {
+    $dest = Join-Path $DetailDir $policy
+    if (Test-Path $dest) {
+        Write-Warn "policies/detail/$policy already exists - skipping"
+    }
+    else {
+        Get-PolicyFile "policies/detail/$policy" $dest
+        Write-Ok "policies/detail/$policy"
     }
 }
 

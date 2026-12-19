@@ -9,6 +9,7 @@ import {
     SUPPORTED_AGENTS,
     SKILLS_LIST,
     POLICY_FILES,
+    POLICY_DETAIL_FILES,
     PROFILES,
     INSTRUCTIONS_BLOCK,
     generateAegisContent,
@@ -230,6 +231,11 @@ function installCoreFilesTo(targetDir: string, profile: string): void {
         const src = path.join(PACKAGE_ROOT, "policies", policy);
         const dest = path.join(policiesDir, policy);
         copyIfMissing(src, dest, `policies/${policy}`);
+    }
+    for (const policy of POLICY_DETAIL_FILES) {
+        const src = path.join(PACKAGE_ROOT, "policies", "detail", policy);
+        const dest = path.join(policiesDir, "detail", policy);
+        copyIfMissing(src, dest, `policies/detail/${policy}`);
     }
 }
 
