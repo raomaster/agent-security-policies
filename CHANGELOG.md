@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 
 - npm publishing: `package-lock.json` is now committed (it was in `.gitignore`), so the publish workflow's `npm ci` can install; the publish of 2.0.0 failed on that step. The workflow also runs on lockfile changes, can be started by hand (`workflow_dispatch`), and installs with `--ignore-scripts`
+- GitHub Actions: `actions/checkout` and `actions/setup-node` pinned by commit to current releases (v7), which run on Node 24; the v4 actions ran on Node 20, which GitHub deprecated
 
 ## [2.0.0] — 2026-12-19
 
