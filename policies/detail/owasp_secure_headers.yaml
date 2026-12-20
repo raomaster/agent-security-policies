@@ -1,0 +1,298 @@
+# OWASP Secure Headers Project — Security Policy
+# Source: https://owasp.org/www-project-secure-headers/
+# Data: https://github.com/OWASP/www-project-secure-headers (headers_add.json, headers_remove.json)
+# Last OWASP update: 2026-11-23 (last_update_utc of both files)
+
+name: OWASP Secure Headers Policy
+version: "2026-11-23"  # date of the upstream OWASP data, not a semver
+standards:
+  - OWASP Secure Headers Project
+  - OWASP ASVS 5.0 (V3, V12, V13)
+  - CWE/SANS Top 25 2025
+
+rules:
+
+  # ===========================================================================
+  # HEADERS TO ADD — Must be present with secure values
+  # ===========================================================================
+
+  strict_transport_security:
+    description: "Enforce HTTPS via HSTS (CWE-319, CWE-523)"
+    severity: HIGH
+    header: "Strict-Transport-Security"
+    recommended_value: "max-age=63072000; includeSubDomains"
+    cwe:
+      - CWE-319  # Cleartext Transmission of Sensitive Information
+      - CWE-523  # Unprotected Transport of Credentials
+    items:
+      - Set Strict-Transport-Security with max-age ≥ 31536000 (1 year) and includeSubDomains
+      - Only serve HSTS over HTTPS — never over plain HTTP
+      - Consider preload directive only after validating all subdomains support HTTPS
+      - Missing HSTS allows SSL stripping and downgrade attacks
+
+  content_security_policy:
+    description: "Mitigate XSS and data exfiltration via CSP (CWE-79)"
+    severity: HIGH
+    header: "Content-Security-Policy"
+    recommended_value: "default-src 'self'; form-action 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests"
+    cwe:
+      - CWE-79   # Cross-site Scripting (XSS)
+    items:
+      - Define strict CSP with default-src 'self' as baseline
+      - Avoid 'unsafe-inline' and 'unsafe-eval' — use nonce or hash for dynamic scripts
+      - Restrict form-action to 'self' to prevent form hijacking
+      - Set object-src 'none' to block Flash/Java plugin abuse
+      - Set frame-ancestors 'none' or specific origins (replaces X-Frame-Options)
+      - Enable upgrade-insecure-requests to auto-upgrade HTTP subresources
+      - Configure report-to/report-uri for CSP violation monitoring
+
+  x_content_type_options:
+    description: "Prevent MIME-type sniffing (CWE-16)"
+    severity: MEDIUM
+    header: "X-Content-Type-Options"
+    recommended_value: "nosniff"
+    cwe:
+      - CWE-16   # Configuration
+    items:
+      - Set X-Content-Type-Options to nosniff on all responses
+      - Prevents browsers from interpreting files as a different MIME type
+      - Critical for user-uploaded content to prevent script injection via MIME confusion
+
+  x_frame_options:
+    description: "Prevent clickjacking via framing control (CWE-1021)"
+    severity: MEDIUM
+    header: "X-Frame-Options"
+    recommended_value: "deny"
+    cwe:
+      - CWE-1021 # Improper Restriction of Rendered UI Layers
+    items:
+      - Set X-Frame-Options to DENY (preferred) or SAMEORIGIN
+      - CSP frame-ancestors is the modern replacement — use both for defense in depth
+      - ALLOW-FROM is deprecated and unsupported in modern browsers
+
+  referrer_policy:
+    description: "Control referrer information leakage (CWE-200)"
+    severity: MEDIUM
+    header: "Referrer-Policy"
+    recommended_value: "no-referrer"
+    cwe:
+      - CWE-200  # Exposure of Sensitive Information
+    items:
+      - Set Referrer-Policy to no-referrer (strictest) or strict-origin-when-cross-origin
+      - Prevents leaking internal URLs, query parameters, and session tokens in Referer header
+      - Especially critical for pages with sensitive data in URL paths or parameters
+
+  permissions_policy:
+    description: "Restrict browser feature access (CWE-16)"
+    severity: MEDIUM
+    header: "Permissions-Policy"
+    recommended_value: "accelerometer=(), autoplay=(), camera=(), cross-origin-isolated=(), display-capture=(), encrypted-media=(), fullscreen=(), geolocation=(), gyroscope=(), keyboard-map=(), magnetometer=(), microphone=(), midi=(), payment=(), picture-in-picture=(), publickey-credentials-get=(), screen-wake-lock=(), sync-xhr=(self), usb=(), web-share=(), xr-spatial-tracking=(), clipboard-read=(), clipboard-write=(), gamepad=(), hid=(), idle-detection=(), interest-cohort=(), serial=(), unload=(), local-fonts=(self), bluetooth=(), compute-pressure=()"
+    cwe:
+      - CWE-16   # Configuration
+    items:
+      - Deny all powerful features by default — explicitly allow only what is needed
+      - Include interest-cohort=() to opt out of FLoC/Topics tracking
+      - Restrict sync-xhr to self at minimum; disable if not needed
+      - Review and adjust permissions for specific application requirements
+
+  cache_control:
+    description: "Prevent caching of sensitive responses (CWE-524, CWE-525)"
+    severity: MEDIUM
+    header: "Cache-Control"
+    recommended_value: "no-store, max-age=0"
+    cwe:
+      - CWE-524  # Use of Cache that Contains Sensitive Information
+      - CWE-525  # Use of Web Browser Cache Containing Sensitive Information
+    items:
+      - Set no-store, max-age=0 for responses containing sensitive data
+      - Prevents proxies and browsers from caching authentication pages, PII, or tokens
+      - Static public assets may use different caching strategy
+
+  clear_site_data:
+    description: "Clear client-side data on logout or sensitive transitions (CWE-200)"
+    severity: LOW
+    header: "Clear-Site-Data"
+    recommended_value: '"cache","cookies","storage"'
+    cwe:
+      - CWE-200  # Exposure of Sensitive Information
+    items:
+      - Set on logout endpoints to clear cache, cookies, and storage
+      - Use selectively — applying to all responses would break the application
+      - Clears data for the origin, not just the current page path
+
+  cross_origin_embedder_policy:
+    description: "Require CORP for embedded resources (CWE-346)"
+    severity: LOW
+    header: "Cross-Origin-Embedder-Policy"
+    recommended_value: "require-corp"
+    cwe:
+      - CWE-346  # Origin Validation Error
+    items:
+      - Set to require-corp to enable cross-origin isolation
+      - Required for SharedArrayBuffer and high-resolution timers
+      - May break third-party embeds that lack CORP headers — test before deploying
+
+  cross_origin_opener_policy:
+    description: "Isolate browsing context from cross-origin popups (CWE-346)"
+    severity: LOW
+    header: "Cross-Origin-Opener-Policy"
+    recommended_value: "same-origin"
+    cwe:
+      - CWE-346  # Origin Validation Error
+    items:
+      - Set to same-origin to prevent cross-origin window references
+      - Mitigates Spectre-class side-channel attacks via process isolation
+      - Test popup-based OAuth flows — may require same-origin-allow-popups
+
+  cross_origin_resource_policy:
+    description: "Restrict cross-origin resource loading (CWE-346)"
+    severity: LOW
+    header: "Cross-Origin-Resource-Policy"
+    recommended_value: "same-origin"
+    cwe:
+      - CWE-346  # Origin Validation Error
+    items:
+      - Set to same-origin (strictest) or same-site for assets shared across subdomains
+      - Prevents other sites from embedding your resources (images, scripts, etc.)
+      - Use cross-origin only for intentionally public resources (CDN assets)
+
+  x_dns_prefetch_control:
+    description: "Disable DNS prefetching to prevent information leakage (CWE-200)"
+    severity: LOW
+    header: "X-DNS-Prefetch-Control"
+    recommended_value: "off"
+    cwe:
+      - CWE-200  # Exposure of Sensitive Information
+    items:
+      - Set to off to prevent DNS prefetching of external links on the page
+      - Prefetching can leak which links exist on the page to DNS resolvers
+      - Minor performance trade-off for privacy-sensitive applications
+
+  x_permitted_cross_domain_policies:
+    description: "Restrict Adobe Flash/PDF cross-domain access (CWE-16)"
+    severity: LOW
+    header: "X-Permitted-Cross-Domain-Policies"
+    recommended_value: "none"
+    cwe:
+      - CWE-16   # Configuration
+    items:
+      - Set to none to prevent Flash and PDF readers from loading cross-domain data
+      - Legacy header but still recommended for defense in depth
+      - Relevant if application serves PDF or SWF content
+
+  # ===========================================================================
+  # HEADERS TO REMOVE — Must NOT be present (information disclosure)
+  # ===========================================================================
+
+  information_disclosure:
+    description: "Remove headers that leak server technology, versions, and internal infrastructure details (CWE-200)"
+    severity: MEDIUM
+    cwe:
+      - CWE-200  # Exposure of Sensitive Information to an Unauthorized Actor
+    headers_to_remove:
+      # Server and platform identifiers
+      - Server
+      - X-Powered-By
+      - X-AspNet-Version
+      - X-AspNetMvc-Version
+      - X-Php-Version
+      - Powered-By
+      - Product
+      - X-Powered-By-Plesk
+      - X-Server-Powered-By
+      - X-Powered-CMS
+      # CMS and framework identifiers
+      - Liferay-Portal
+      - OracleCommerceCloud-Version
+      - Pega-Host
+      - X-CMS
+      - X-Content-Encoded-By
+      - X-Cocoon-Version
+      - X-Framework
+      - X-Generated-By
+      - X-Generator
+      - X-Joomla-Version
+      - X-Redirect-By
+      - X-Turbo-Charged-By
+      - X-Umbraco-Version
+      - X-Woodpecker-Version
+      - X-Jitsi-Release
+      # Next.js identifiers
+      - X-Nextjs-Cache
+      - X-Nextjs-Matched-Path
+      - X-Nextjs-Page
+      - X-Nextjs-Redirect
+      # Web server and cache identifiers
+      - X-LiteSpeed-Cache
+      - X-LiteSpeed-Purge
+      - X-LiteSpeed-Tag
+      - X-LiteSpeed-Vary
+      - X-Litespeed-Cache-Control
+      - X-Mod-Pagespeed
+      - X-Page-Speed
+      - X-Varnish-Backend
+      - X-Varnish-Server
+      # Proxy and infrastructure identifiers
+      - "$wsep"
+      - Host-Header
+      - K-Proxy-Request
+      - X-Backside-Transport
+      - X-CF-Powered-By
+      # Tracing and debugging headers (must not leak to clients)
+      - X-B3-ParentSpanId
+      - X-B3-Sampled
+      - X-B3-SpanId
+      - X-B3-TraceId
+      - X-Atmosphere-error
+      - X-Atmosphere-first-request
+      - X-Atmosphere-tracking-id
+      - X-DiagInfo
+      - X-SourceFiles
+      - X-SourceMap
+      - SourceMap
+      # Service mesh and orchestration headers
+      - X-Envoy-Attempt-Count
+      - X-Envoy-External-Address
+      - X-Envoy-Internal
+      - X-Envoy-Original-Dst-Host
+      - X-Envoy-Upstream-Service-Time
+      - X-Kubernetes-PF-FlowSchema-UI
+      - X-Kubernetes-PF-PriorityLevel-UID
+      # Application monitoring and APM headers
+      - X-dtAgentId
+      - X-dtHealthCheck
+      - X-dtInjectedServlet
+      - X-ruxit-JS-Agent
+      - X-OneAgent-JS-Injection
+      # Exchange and mail server headers
+      - X-BEServer
+      - X-CalculatedBETarget
+      - X-FEServer
+      - X-OWA-Version
+      # APM, API gateway and CI headers (added upstream by 2026-11-23)
+      - TeamCity-Node-Id
+      - X-Datadog-Origin
+      - X-Datadog-Parent-Id
+      - X-Datadog-Sampling-Priority
+      - X-Datadog-Tags
+      - X-Datadog-Trace-Id
+      - X-Gitlab-Meta
+      - X-Kong-Admin-Latency
+      - X-Kong-Client-Latency
+      - X-Kong-Proxy-Latency
+      - X-Kong-Request-Id
+      - X-Kong-Response-Latency
+      - X-Kong-Third-Party-Latency
+      - X-Kong-Total-Latency
+      - X-Kong-Upstream-Latency
+      - X-Kong-Upstream-Status
+      - X-Tyk-Trace-Id
+      # Miscellaneous
+      - X-Old-Content-Length
+    items:
+      - Any header from this list found in responses indicates technology or infrastructure information leakage
+      - Server header is the most common offender — configure web server to suppress or replace it
+      - X-Powered-By variants expose backend language and framework versions
+      - Tracing headers (X-B3-*, X-Envoy-*) must be stripped at the edge before reaching clients
+      - SourceMap and X-SourceMap expose source code — disable in production
+      - Each leaked header aids attacker reconnaissance and version-specific exploit targeting

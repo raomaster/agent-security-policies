@@ -1,0 +1,19 @@
+# OWASP Top 10 for Agentic Applications 2026 — summary (OWASP GenAI Security Project, Dec 9, 2025)
+# Read this first when the code builds or runs AI agents. Full controls: policies/detail/owasp_agentic.yaml
+# Open the detail file only for the risk you are reviewing or fixing.
+
+name: OWASP Top 10 for Agentic Applications 2026 (summary)
+version: "2026"
+detail: policies/detail/owasp_agentic.yaml
+
+risks:
+  - "ASI01 Agent Goal Hijack: all inputs and tool output are untrusted; locked goals; runtime intent checks; approval for goal changes"
+  - "ASI02 Tool Misuse and Exploitation: least privilege per tool; policy check before each call; sandbox with egress allowlist; budgets"
+  - "ASI03 Identity and Privilege Abuse: identity per agent; short-lived task-scoped tokens bound to purpose; re-verify privileged actions"
+  - "ASI04 Agentic Supply Chain Vulnerabilities: inventory and sign tools, prompts, models; pin by hash; runtime verification; kill switch"
+  - "ASI05 Unexpected Code Execution (RCE): no eval of generated code; sandbox, never root; validation gate between generation and run"
+  - "ASI06 Memory & Context Poisoning: scan memory writes; isolate per user and session; no self-written trusted memory; expire unverified"
+  - "ASI07 Insecure Inter-Agent Communication: mutual auth and encryption; signed messages; anti-replay; pinned protocols and schemas"
+  - "ASI08 Cascading Failures: separate planning from execution; checkpoints between agents; circuit breakers; tamper-evident logs"
+  - "ASI09 Human-Agent Trust Exploitation: explicit confirmation; system-made risk summaries; previews without side effects; provenance"
+  - "ASI10 Rogue Agents: signed identity and manifest; trust zones; behavioral monitoring; kill switch and quarantine"

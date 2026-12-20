@@ -1,7 +1,7 @@
 # agent-security-policies
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-1.5.6-green.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-2.0.0-green.svg)](CHANGELOG.md)
 [![OWASP ASVS](https://img.shields.io/badge/OWASP_ASVS-5.0.0-orange.svg)](policies/owasp_asvs.yaml)
 [![CWE Top 25](https://img.shields.io/badge/CWE_Top_25-2025-red.svg)](policies/cwe_top25.yaml)
 
@@ -14,6 +14,8 @@
 ---
 
 ## Installation
+
+> **Upgrading from 1.x?** The installer never overwrites existing files. Read [docs/migration-2.0.md](docs/migration-2.0.md) before reinstalling.
 
 ### For Humans
 
@@ -92,10 +94,10 @@ npx agent-security-policies
 # Specific agents only
 npx agent-security-policies --agent copilot,claude --skills
 
-# OpenCode with oh-my-openagent (installs Aegis agent + commands)
+# OpenCode with oh-my-openagent (installs Aegis agent + workflow skills)
 npx agent-security-policies --agent opencode --skills --omo
 
-# Claude Code with Aegis subagent (installs CLAUDE.md + commands + .claude/agents/aegis.md)
+# Claude Code with Aegis subagent (installs CLAUDE.md + skills + .claude/agents/aegis.md)
 npx agent-security-policies --agent claude --skills --aegis
 
 # Local-only setup (files gitignored, each dev runs npx after clone)
@@ -157,15 +159,18 @@ All files reference `AGENT_RULES.md` with key rules inline. Non-destructive — 
 ```text
 .
 ├── AGENT_RULES.md              ← Main system prompt (feed this to your agent)
-├── AGENT_RULES_LITE.md         ← Compact profile (~1K tokens) for local LLMs
+├── AGENT_RULES_LITE.md         ← Compact profile (~1.4K tokens) for local LLMs
 ├── README.md                   ← Setup instructions (you are here)
 ├── policies/                   ← YAML security policies (11 domains, OWASP, NIST)
 │   ├── base_policy.yaml        ← 11 security domains (always active)
 │   ├── owasp_asvs.yaml         ← ASVS 5.0.0 checklist (V1-V17)
-│   ├── owasp_masvs.yaml        ← MASVS 2.1.0 controls (mobile only)
+│   ├── owasp_masvs.yaml        ← MASVS 2.1.0 summary: 24 controls (mobile only)
 │   ├── owasp_proactive_controls.yaml ← Proactive Controls 2024 (C1-C10)
-│   ├── cwe_top25.yaml          ← 25 CWE/SANS 2025 prevention rules
-│   └── llm_security.yaml       ← OWASP LLM Top 10 2025 controls
+│   ├── cwe_top25.yaml          ← CWE Top 25 2025 prevention rules (MITRE ranking)
+│   ├── llm_security.yaml       ← OWASP LLM Top 10 2026 summary (LLM01-LLM10)
+│   ├── owasp_agentic.yaml      ← OWASP Agentic Top 10 2026 summary (ASI01-ASI10)
+│   ├── owasp_secure_headers.yaml ← OWASP Secure Headers summary (add/remove)
+│   └── detail/                 ← Full guidance for summarized policies, read on demand
 ├── skills/                     ← 🚀 Executable Agent Security Skills
 │   ├── sast-scan/              ← Code vulnerabilities via Semgrep
 │   ├── secrets-scan/           ← Hardcoded credentials via Gitleaks
@@ -174,11 +179,10 @@ All files reference `AGENT_RULES.md` with key rules inline. Non-destructive — 
 │   ├── iac-scan/               ← Infrastructure as Code via Trivy
 │   ├── threat-model/           ← STRIDE threat modeling
 │   ├── fix-findings/           ← Automated remediation from scan outputs
-│   └── security-review/        ← Multi-phase code review (no Docker)
-└── commands/                   ← 💬 User-invocable Agent Commands
-    ├── security-review.md      ← /security-review — full security audit
-    ├── checkpoint.md           ← /checkpoint — git stash before risky ops
-    └── rollback.md             ← /rollback — revert to a named checkpoint
+│   ├── security-review/        ← Full review: agent analysis + all scans
+│   ├── checkpoint/             ← /checkpoint — git stash before risky ops
+│   └── rollback/               ← /rollback — revert to a named checkpoint
+└── docs/                       ← Agent-driven install guide and migration notes
 ```
 
 ---
@@ -196,7 +200,9 @@ All files reference `AGENT_RULES.md` with key rules inline. Non-destructive — 
 | `iac-scan` | Trivy | Terraform / Helm / K8s issues (JSON) |
 | `threat-model` | Agent | STRIDE threat model (Markdown) |
 | `fix-findings` | Agent | Automated fixes from any scan output |
-| `security-review` | Agent | Multi-phase code review, no Docker required |
+| `security-review` | Agent | Full review: agent analysis + all scans (Docker or local tools) |
+| `checkpoint` | Agent | Labeled git stash before a risky change (invoked by you) |
+| `rollback` | Agent | Revert to a previous checkpoint (invoked by you) |
 
 Skills chain together: `sast-scan` → `fix-findings`, `dependency-scan` → `fix-findings`.
 
@@ -206,7 +212,7 @@ Skills chain together: `sast-scan` → `fix-findings`, `dependency-scan` → `fi
 
 ## Agent Security Commands
 
-`agent-security-policies` ships with **3 user-invocable commands** that you can trigger directly in your agent session. Installed to `.opencode/command/` (oh-my-openagent) or the agent-specific commands directory.
+`agent-security-policies` ships with **3 user-invocable workflows** that you can trigger directly in your agent session. Since 2.0.0 they are part of the skills pack (`--skills`): Claude Code gets them as slash commands in `.claude/commands/`, OpenCode in `.opencode/skills/`, and every other agent in its own skill format.
 
 | Command | Invocation | When to use |
 |---------|-----------|-------------|
@@ -243,7 +249,7 @@ Skills chain together: `sast-scan` → `fix-findings`, `dependency-scan` → `fi
 
 > Rollback is cheaper than trying to repair bad agent output with follow-up prompts. Roll back → improve the plan → retry.
 
-Install commands with:
+Install them with the skills pack:
 
 ```bash
 npx agent-security-policies --agent opencode --skills --omo
@@ -440,7 +446,7 @@ Claude Code supports custom subagents via `.claude/agents/`. The security stack 
 ##### Install Aegis for Claude Code
 
 ```bash
-# Installs CLAUDE.md + commands + .claude/agents/aegis.md
+# Installs CLAUDE.md + skills + .claude/agents/aegis.md
 npx agent-security-policies --agent claude --skills --aegis
 ```
 
@@ -590,10 +596,10 @@ Place `AGENT_RULES.md` at project root. OpenCode will pick it up if you referenc
 
 #### With oh-my-openagent (recommended)
 
-oh-my-openagent discovers rules, skills, and commands from standard directories:
+oh-my-openagent discovers rules, skills, and agents from standard directories:
 
 ```bash
-# Install rules + skills + Aegis agent + commands
+# Install rules + skills + Aegis agent
 npx agent-security-policies --agent opencode --skills --omo
 
 # Or with gitignore support
@@ -602,10 +608,7 @@ npx agent-security-policies --agent opencode --skills --omo --gitignore
 
 This creates:
 - `.claude/rules/security.md` — auto-loaded security rules
-- `.opencode/skills/security-review/SKILL.md` — security-review skill
-- `.opencode/command/security-review.md` — `/security-review` command
-- `.opencode/command/checkpoint.md` — `/checkpoint` command
-- `.opencode/command/rollback.md` — `/rollback` command
+- `.opencode/skills/<skill>/SKILL.md` — the 10 skills, including `security-review`, `checkpoint` and `rollback`
 - `.opencode/agents/aegis.md` — Aegis security subagent (see below)
 
 ---
@@ -729,13 +732,15 @@ jobs:
 |----------|---------|----------|
 | OWASP ASVS | 5.0.0 | Full — policy YAML + V1-V17 audit checklist |
 | OWASP MASVS (mobile) | 2.1.0 | Full — policy YAML, 8 mobile security categories |
-| OWASP Top 10 LLM | 2025 | Full — policy YAML, LLM01-LLM10 risks |
+| OWASP Top 10 LLM | 2026 | Full — policy YAML, LLM01-LLM10 risks (2026 numbering) |
+| OWASP Top 10 Agentic | 2026 | Full — policy YAML, ASI01-ASI10 risks for code that builds or runs agents |
 | OWASP Proactive Controls | 2024 | Full — policy YAML, C1-C10 proactive defenses |
 | CWE/SANS Top 25 | 2025 | Full — policy YAML + all 25 weaknesses with prevention |
+| OWASP Secure Headers | 2026-11-23 | Full — policy YAML, 13 headers to add and 88 to remove (OWASP data date) |
 | NIST SP 800-218 (SSDF) | 1.1 | Rules — practices mapped to ASVS/CWE across rules 1-11 |
 | NIST SP 800-53 | Rev 5 | Rules — AU-3 (logging), SI (integrity), SC (crypto), SA-12 (supply chain) |
 | SLSA | 1.0 | Rules — dependency pinning, CVE audit, provenance (rule 7) |
-| NIST AI RMF | 1.0 | Reference — applied via OWASP LLM Top 10 for AI/ML code |
+| NIST AI RMF | 1.0 | Reference — applied via the OWASP LLM and Agentic Top 10 for AI/ML and agent code |
 | SOLID Principles | — | Reference — design guidance in code quality requirements |
 | 12-Factor App | — | Reference — security-relevant factors: config (III), deps (II), logs (XI) |
 | DORA Metrics | — | Reference — design goals for deployment frequency and change failure rate |

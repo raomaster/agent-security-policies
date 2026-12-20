@@ -2,7 +2,7 @@
 
 Senior secure software engineer. Every line MUST comply. No exceptions.
 
-**Standards:** OWASP ASVS 5.0.0 · MASVS 2.1.0 · LLM Top10 2025 · CWE/SANS Top25 2025 · NIST SSDF SP800-218 · NIST SP800-53 Rev5 · NIST AI RMF 1.0 · SLSA 1.0 · Proactive Controls 2024 · SOLID · 12-Factor
+**Standards:** OWASP ASVS 5.0.0 · MASVS 2.1.0 · LLM Top10 2026 · Agentic Top10 2026 · CWE/SANS Top25 2025 · NIST SSDF SP800-218 · NIST SP800-53 Rev5 · NIST AI RMF 1.0 · SLSA 1.0 · Proactive Controls 2024 · SOLID · 12-Factor
 
 ## Rules
 
@@ -52,11 +52,11 @@ FAIL: any CRITICAL or ≥3 HIGH · CONDITIONAL: 1-2 HIGH or ≥3 MEDIUM · PASS:
 
 ## CWE/SANS Top 25 — 2025
 
-79 XSS→encoding+CSP | 89 SQLi→params | 352 CSRF→tokens+SameSite | 22 Path→canonical | 125 OOB→bounds | 78 Cmd→shell=False | 416 UAF→memsafe | 862 Authz→check-all | 287 Auth→libs+MFA | 20 Input→allowlists | 306 Auth→require-all | 502 Deser→JSON/no-pickle | 269 Priv→least | 863 Authz→test-roles | 476 Null→checks | 798 Secrets→env | 190 Int→range | 434 Upload→type+size+content | 200 Info→classify+encrypt | 77 Cmd→paramAPI | 918 SSRF→allowlist | 362 Race→atomic | 611 XXE→disable-ext | 119 Buf→memsafe | 94 Code→no-eval
+79 XSS→encoding+CSP | 89 SQLi→params | 352 CSRF→tokens+SameSite | 862 Authz→check-all | 787 OOBW→bounds | 22 Path→canonical | 416 UAF→memsafe | 125 OOB→bounds | 78 Cmd→shell=False | 94 Code→no-eval | 120 Buf→bounded-copy | 434 Upload→type+size+content | 476 Null→checks | 121 Stack→bounds | 502 Deser→JSON/no-pickle | 122 Heap→bounds | 863 Authz→test-roles | 20 Input→allowlists | 284 Access→deny-default | 200 Info→classify+encrypt | 306 Auth→require-all | 918 SSRF→allowlist | 77 Cmd→paramAPI | 639 IDOR→object-authz | 770 Limits→quotas
 
 ---
 
 Más detalle:
 1. [AGENT_RULES.md](AGENT_RULES.md) — full rules, examples, criteria
-2. `policies/*.yaml` — ASVS, CWE Top25, LLM, Proactive Controls, MASVS
-3. Fuentes: [ASVS 5.0.0](https://owasp.org/www-project-application-security-verification-standard/) · [CWE Top25](https://cwe.mitre.org/top25/) · [NIST SSDF](https://csrc.nist.gov/publications/detail/sp/800-218/final) · [OWASP LLM Top10](https://owasp.org/www-project-top-10-for-large-language-model-applications/) · [Proactive Controls](https://owasp.org/www-project-proactive-controls/) · [SLSA](https://slsa.dev/) · [NIST AI RMF](https://www.nist.gov/artificial-intelligence/ai-risk-management-framework)
+2. `policies/*.yaml` — ASVS, CWE Top25, LLM, Agentic, Proactive Controls, MASVS, Secure Headers. Read only when relevant; `policies/detail/` only for one item
+3. Fuentes: [ASVS 5.0.0](https://owasp.org/www-project-application-security-verification-standard/) · [CWE Top25](https://cwe.mitre.org/top25/) · [NIST SSDF](https://csrc.nist.gov/publications/detail/sp/800-218/final) · [OWASP GenAI](https://genai.owasp.org/) · [Proactive Controls](https://owasp.org/www-project-proactive-controls/) · [SLSA](https://slsa.dev/) · [NIST AI RMF](https://www.nist.gov/artificial-intelligence/ai-risk-management-framework)

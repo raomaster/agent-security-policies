@@ -1,58 +1,20 @@
-# OWASP Top 10 for LLM Applications 2025
-# Controls for PEA as an LLM application
+# OWASP Top 10 for LLM Applications 2026 — summary (OWASP GenAI Security Project, August 2026)
+# Read this first. Full controls per risk: policies/detail/llm_security.yaml
+# Open the detail file only for the risk you are reviewing or fixing.
+# IDs changed in 2026; the detail file maps each risk to its 2025 ID (id_2025).
 
-name: OWASP Top 10 LLM 2025 — PEA Controls
-version: "2025"
+name: OWASP Top 10 LLM 2026 — PEA Controls (summary)
+version: "2026"
+detail: policies/detail/llm_security.yaml
 
 risks:
-  - id: LLM01
-    name: Prompt Injection
-    controls:
-      - Separate system instructions from user-provided data with clear delimiters
-      - Never allow user input to override system-level security policies
-      - Validate LLM output before using it in downstream operations
-      - Apply output filtering to detect and remove injected instructions
-
-  - id: LLM02
-    name: Sensitive Information Disclosure
-    controls:
-      - Never include API keys, credentials, or PII in prompts
-      - Filter LLM output for accidentally disclosed secrets
-      - Limit context window to necessary information only
-
-  - id: LLM03
-    name: Supply Chain
-    controls:
-      - Pin LLM model versions where possible
-      - Audit and validate all prompt templates
-      - Verify integrity of policy files before loading
-
-  - id: LLM05
-    name: Improper Output Handling
-    controls:
-      - Never execute LLM output directly without validation
-      - Run SAST tools on generated code before deployment
-      - Apply the same security standards to generated code as human-written code
-
-  - id: LLM06
-    name: Excessive Agency
-    controls:
-      - Limit the actions the LLM can perform (file create/modify only, no delete)
-      - Require human approval for destructive operations
-      - Implement --dry-run mode for preview without execution
-      - Use sandboxed execution environments
-
-  - id: LLM07
-    name: System Prompt Leakage
-    controls:
-      - Filter output for fragments of system prompts or policy content
-      - Do not echo back security rules to the user
-      - Implement output post-processing to detect leakage
-
-  - id: LLM10
-    name: Unbounded Consumption
-    controls:
-      - Set maximum prompt length limits
-      - Set maximum retry limits per run
-      - Set timeout per stage and total timeout per run
-      - Monitor and report token usage
+  - "LLM01 Prompt Injection: untrusted content in a separate labeled channel; schema-validate output; strip invisible Unicode; human approval for privileged actions"
+  - "LLM02 Sensitive Information Disclosure: no secrets in prompts; authorize inside retrieval; minimal context to providers; scrub logs and traces"
+  - "LLM03 Excessive Agency: minimal, narrow tools; least privilege in the user's context; approval for high impact; authorize every downstream call"
+  - "LLM04 Supply Chain: vet suppliers; signed SBOM/AIBOM; verify model signatures and hashes; red-team third-party models"
+  - "LLM05 Data and Model Poisoning: lineage and signing; validate data and RAG sources; gate retraining; treat templates and adapters as code"
+  - "LLM06 Unbounded Consumption: rate limits; hard spending caps; timeouts; agent circuit breakers on loops and tool calls"
+  - "LLM07 Misinformation: ground claims; claim-check-act; validate tool calls; mark verified facts vs assumptions"
+  - "LLM08 Hidden Context Exposure: assume any context can be extracted; no secrets in it; enforce rules and authorization outside the model"
+  - "LLM09 Vector and Embedding Weaknesses: permission-aware retrieval; partition stores; provenance before ingestion; anomaly detection"
+  - "LLM10 Improper Output Handling: output is untrusted input; context encoding; parameterized queries; CSP; strip control characters"

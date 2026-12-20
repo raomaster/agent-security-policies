@@ -82,13 +82,13 @@ Ask ALL of the following. Do not skip any — each maps to a CLI flag:
   - Yes → adds `--aegis` flag (Claude auto-delegates security tasks to Aegis)
   - No → skip
 
-**4. Do you want the security skills pack?** (SAST scan, secrets scan, dependency scan, threat model, fix-findings, security-review)
+**4. Do you want the security skills pack?** (SAST, secrets, dependency, container and IaC scans, threat model, fix-findings, security-review, checkpoint and rollback)
 - Yes → adds `--skills` flag
 - No → rules only
 
 **5. Which profile?**
 - `standard` — full rules (~3K tokens, recommended)
-- `lite` — compact rules (~1K tokens, for local/smaller LLMs)
+- `lite` — compact rules (~1.4K tokens, for local/smaller LLMs)
 
 **6. Should the installed files be gitignored?** (each developer runs `npx agent-security-policies` after clone — nothing committed to the repo)
 - Yes → adds `--gitignore` flag
@@ -166,8 +166,8 @@ test -f .claude/agents/aegis.md && echo "✓ Aegis (Claude Code)"
 
 # Skills
 test -d .opencode/skills && echo "✓ Skills (OpenCode)"
-test -d .claude/commands && echo "✓ Commands (Claude Code)"
-test -d .github/prompts && echo "✓ Skills/Commands (Copilot)"
+test -d .claude/commands && echo "✓ Skills (Claude Code)"
+test -d .github/prompts && echo "✓ Skills (Copilot)"
 ```
 
 ---
@@ -178,7 +178,7 @@ Tell the user clearly what was set up:
 
 #### Security Rules
 - **`AGENT_RULES.md`** — loaded automatically by each configured agent. Contains 12 mandatory security domains: input validation, auth, crypto, injection prevention, secrets management, and more.
-- **`policies/`** — YAML policy files: OWASP ASVS 5.0.0, CWE/SANS Top 25 2025, OWASP LLM Top 10 2025, OWASP Proactive Controls 2024, NIST SSDF.
+- **`policies/`** — YAML policy files: base policy, OWASP ASVS 5.0.0, OWASP MASVS 2.1.0, CWE/SANS Top 25 2025, OWASP LLM Top 10 2026, OWASP Agentic Top 10 2026, OWASP Proactive Controls 2024 and OWASP Secure Headers. LLM, Agentic, MASVS and Secure Headers are short summaries; their full guidance is in `policies/detail/`, which the agent opens only for the item at hand.
 
 #### Agent Config Files (what each agent auto-detects)
 
@@ -212,14 +212,10 @@ If Aegis was installed:
 | `threat-model` | Agent | STRIDE threat modeling |
 | `fix-findings` | Agent | Auto-remediates scan output |
 | `security-review` | Agent | Full 3-phase security review |
+| `checkpoint` | Agent | Labeled git stash before risky agent operations |
+| `rollback` | Agent | Revert to a checkpoint when agent output is unacceptable |
 
-#### Slash Commands
-
-| Command | When to use |
-|---------|-------------|
-| `/security-review` | Before a PR — runs full audit |
-| `/checkpoint [label]` | Before risky agent operations |
-| `/rollback [label]` | When agent output is unacceptable |
+In Claude Code the skills are slash commands: `/security-review` before a PR, `/checkpoint [label]` before risky changes, `/rollback [label]` to undo them.
 
 ---
 
@@ -307,6 +303,6 @@ npx agent-security-policies --global --profile lite
 ### ⚠️ Important notes
 
 - **Non-destructive:** The installer never overwrites existing files. If a config already exists, it appends the security rules with your confirmation.
-- **Standards coverage:** OWASP ASVS 5.0.0, OWASP Proactive Controls 2024, CWE/SANS Top 25 2025, OWASP LLM Top 10 2025, NIST SP 800-218 (SSDF), SLSA 1.0.
+- **Standards coverage:** OWASP ASVS 5.0.0, OWASP Proactive Controls 2024, CWE/SANS Top 25 2025, OWASP LLM Top 10 2026, OWASP Agentic Top 10 2026, NIST SP 800-218 (SSDF), SLSA 1.0.
 - **Zero runtime dependencies:** `npx` downloads and runs — nothing to install globally.
-- **Token budget:** Standard profile ~3K tokens. Lite profile ~1K tokens for local/smaller LLMs.
+- **Token budget:** Standard profile ~3K tokens. Lite profile ~1.4K tokens for local/smaller LLMs.

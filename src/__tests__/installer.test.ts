@@ -12,7 +12,7 @@ import {
     install,
     detectAgents,
 } from "../installer.js";
-import { AEGIS_AGENT_CONTENT, generateAegisContent } from "../agents.js";
+import { AEGIS_AGENT_CONTENT, generateAegisContent, POLICY_DETAIL_FILES } from "../agents.js";
 
 // Silence all installer output
 beforeEach(() => {
@@ -459,9 +459,16 @@ describe("install() — opencode vanilla (no skills, no omo)", () => {
         expect(fs.existsSync(path.join(tmpDir, "policies"))).toBe(true);
     });
 
-    it("copies all 6 policy files", () => {
-        const policies = fs.readdirSync(path.join(tmpDir, "policies"));
-        expect(policies).toHaveLength(6);
+    it("copies all 8 policy files", () => {
+        const policies = fs.readdirSync(path.join(tmpDir, "policies")).filter((f) => f.endsWith(".yaml"));
+        expect(policies).toHaveLength(8);
+        expect(policies).toContain("owasp_agentic.yaml");
+        expect(policies).toContain("owasp_secure_headers.yaml");
+    });
+
+    it("copies the detail file of every summarized policy to policies/detail/", () => {
+        const details = fs.readdirSync(path.join(tmpDir, "policies", "detail")).sort();
+        expect(details).toEqual([...POLICY_DETAIL_FILES].sort());
     });
 
     it("creates .claude/rules/security.md", () => {
@@ -701,6 +708,8 @@ describe("install() — gitignore management", () => {
         expect(content).toContain(".claude/rules/security.md");
         expect(content).toContain(".opencode/skills/");
         expect(content).toContain(".opencode/agents/");
+        expect(content).not.toMatch(/^commands\/$/m);
+        expect(fs.existsSync(path.join(tmpDir, ".opencode", "command"))).toBe(false);
     });
 
     it("appends to existing .gitignore without markers", async () => {
@@ -930,9 +939,10 @@ describe("install() — profile: lite", () => {
         });
 
         it("contains all 25 CWE entries", () => {
-            const cwes = [79, 89, 352, 22, 125, 78, 416, 862, 287, 20,
-                          306, 502, 269, 863, 476, 798, 190, 434, 200, 77,
-                          918, 362, 611, 119, 94];
+            // Official MITRE CWE Top 25 2025 ranking (same order as policies/cwe_top25.yaml)
+            const cwes = [79, 89, 352, 862, 787, 22, 416, 125, 78, 94,
+                          120, 434, 476, 121, 502, 122, 863, 20, 284, 200,
+                          306, 918, 77, 639, 770];
             for (const cwe of cwes) {
                 expect(content).toMatch(new RegExp(`\\b${cwe}\\b`));
             }

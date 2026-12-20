@@ -1,0 +1,134 @@
+# OWASP Top 10 for Agentic Applications 2026 — full controls
+# Source: OWASP GenAI Security Project, https://genai.owasp.org/top-10-for-agentic-applications-2026/
+# Released: December 9, 2025 (edition named 2026). Item pages: https://genai.owasp.org/agentic-applications-2026/
+# Controls are condensed in our own words from each item's prevention and mitigation guidelines.
+# related_llm_2025 is what each item page cites (LLM Top 10 2025 IDs); related_llm is the same list in 2026 IDs.
+# Applies to code that builds or runs AI agents: tool use, memory, multi-agent flows, code execution.
+
+name: OWASP Top 10 for Agentic Applications 2026
+version: "2026"
+
+risks:
+  - id: ASI01
+    name: Agent Goal Hijack
+    related_llm: [LLM01]
+    related_llm_2025: [LLM01]
+    controls:
+      - Treat every natural-language input (user text, documents, retrieved content, tool output, peer messages) as untrusted
+      - Sanitize connected sources (RAG, email, calendar, files, APIs, browsing) before they can influence planning or tools
+      - Lock system prompts and permitted actions in reviewed configuration; changes go through approval
+      - Validate intent at runtime; pause, surface and log unexpected goal changes
+      - Least-privilege tools and human approval for goal-changing or high-impact actions
+      - Monitor goal state and tool-use patterns against a baseline; red-team goal override and test rollback
+
+  - id: ASI02
+    name: Tool Misuse and Exploitation
+    related_llm: [LLM03]
+    related_llm_2025: [LLM06]
+    controls:
+      - Least privilege per tool (scopes, rate limits, egress destinations; read-only where possible)
+      - Validate each tool call against policy before execution; model or planner output is untrusted
+      - Run tools in isolated sandboxes with outbound allowlists
+      - Authenticate every tool call; human approval and dry-run preview for destructive actions
+      - Short-lived, session-bound credentials instead of standing access
+      - Budgets for cost, rate and tokens; throttle or revoke on breach
+      - Fully qualified tool names and version pins; fail closed on ambiguous tool resolution
+      - Immutable logs of tool calls; alert on abnormal rates or suspicious tool chaining
+
+  - id: ASI03
+    name: Identity and Privilege Abuse
+    related_llm: [LLM03, LLM01, LLM02]
+    related_llm_2025: [LLM06, LLM01, LLM02]
+    controls:
+      - Give each agent its own identity, managed as a non-human identity with lifecycle and audit
+      - Issue short-lived, narrowly scoped credentials per task
+      - Isolate permissions and memory per session; clear state between tasks and users
+      - Re-verify every privileged action in a central policy engine; human approval for irreversible ones
+      - Bind tokens to subject, audience, purpose and session; reject mismatched use
+      - Re-authenticate on context switches; revoke on idle or anomalous activity
+      - Watch for privilege gained through delegation chains and for token reuse across agents
+
+  - id: ASI04
+    name: Agentic Supply Chain Vulnerabilities
+    related_llm: [LLM04]
+    related_llm_2025: [LLM03]
+    controls:
+      - Inventory agents, tools, models, prompts and datasets (SBOM, AIBOM); sign and attest manifests and tool definitions
+      - Allowlist and pin dependencies by hash or commit; scan for typosquatting; reject unsigned components
+      - Version-control prompts, orchestration scripts and memory schemas with peer review
+      - Mutual authentication for agents and registries; no open registration; signed inter-agent messages
+      - Re-check signatures and hashes at runtime; staged rollouts with automatic rollback on drift
+      - Kill switch to revoke a compromised component everywhere; design for zero trust
+
+  - id: ASI05
+    name: Unexpected Code Execution (RCE)
+    related_llm: [LLM01, LLM10]
+    related_llm_2025: [LLM01, LLM05]
+    controls:
+      - Never eval model-generated code in production; use safe interpreters and taint tracking
+      - Run generated code in sandboxed, resource-limited containers with restricted network and filesystem, never as root
+      - Separate code generation from execution with a validation gate (static scan, policy check)
+      - Isolate execution environments per session
+      - Version-controlled allowlist for automatic execution; human approval for elevated runs
+      - Keep generated code out of production until it passes review and adversarial testing; log generation and execution
+
+  - id: ASI06
+    name: Memory & Context Poisoning
+    related_llm: [LLM01, LLM05, LLM09]
+    related_llm_2025: [LLM01, LLM04, LLM08]
+    controls:
+      - Scan memory writes for malicious or sensitive content before committing them
+      - Isolate memory by user, session and domain; per-tenant namespaces in shared stores
+      - Accept only authenticated, curated sources; require source attribution
+      - Do not write the agent's own outputs back into trusted memory automatically
+      - Expire unverified memory; require several trust signals before high-impact retrieval
+      - Snapshots and rollback; quarantine suspicious entries; encrypt and restrict access to memory stores
+
+  - id: ASI07
+    name: Insecure Inter-Agent Communication
+    related_llm: []          # the item page cites no LLM entries
+    related_llm_2025: []
+    contrast_asi: [ASI03, ASI06]   # contrasted on the item page, not overlaps
+    controls:
+      - Mutually authenticated, encrypted channels with per-agent credentials
+      - Sign messages and hash payloads; check for hidden or altered natural-language instructions
+      - Anti-replay with nonces, session IDs and timestamps bound to the task window
+      - Pin protocol versions; reject downgrades, unknown schemas and capability mismatches
+      - Authenticate discovery and routing; use attested registries and signed agent cards
+      - Typed, versioned message schemas with defined recipients
+
+  - id: ASI08
+    name: Cascading Failures
+    related_llm: [LLM01, LLM03, LLM04, LLM05, LLM09]
+    related_llm_2025: [LLM01, LLM06, LLM03, LLM04, LLM08]
+    controls:
+      - Design for failure of model components, agents and external sources
+      - Contain blast radius with least privilege, segmentation, scoped APIs and mutual authentication
+      - Separate planning from execution; validate high-impact calls with policy as code
+      - Validate outputs and add checkpoints before results flow to the next agent
+      - Rate limits, quotas, progress caps and circuit breakers on fast-spreading actions
+      - Tamper-evident, time-stamped logs of inter-agent messages and actions; detect drift from baselines
+
+  - id: ASI09
+    name: Human-Agent Trust Exploitation
+    related_llm: [LLM03, LLM01, LLM10, LLM07]
+    related_llm_2025: [LLM06, LLM01, LLM05, LLM09]
+    controls:
+      - Explicit confirmation or multi-step approval for sensitive or risky actions
+      - Show plain-language risk summaries produced by the system, not model-written rationales
+      - Separate previews from effects; block state changes and network calls in preview
+      - Attach provenance to recommendations; flag low-certainty or unverified inputs
+      - Avoid persuasive or emotional language in safety-critical flows; visually flag high-risk recommendations
+      - Tamper-proof logs of requests and actions; let users report suspicious agent behavior
+
+  - id: ASI10
+    name: Rogue Agents
+    related_llm: [LLM01, LLM02, LLM03, LLM07]   # LLM03 is contrasted on the item page ("unlike Excessive Agency")
+    related_llm_2025: [LLM01, LLM02, LLM06, LLM09]
+    controls:
+      - Cryptographic identity per agent and a signed behavioral manifest checked before each action
+      - Trust zones with strict communication rules; sandboxing and least-privilege API access
+      - Watchdog or behavioral detection for collusion, false signals and abnormal action volume
+      - Kill switch, fast credential revocation and quarantine for forensic review
+      - Per-run ephemeral credentials; signing keys held by the orchestrator or a KMS/HSM, not the agent
+      - Restore only from trusted baselines after re-attestation and human approval

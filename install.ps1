@@ -24,8 +24,7 @@ param(
     [switch]$Help
 )
 
-$SkillsList = @("sast-scan", "secrets-scan", "dependency-scan", "container-scan", "iac-scan", "threat-model", "fix-findings", "security-review")
-$CommandsList = @("security-review", "checkpoint", "rollback")
+$SkillsList = @("sast-scan", "secrets-scan", "dependency-scan", "container-scan", "iac-scan", "threat-model", "fix-findings", "security-review", "checkpoint", "rollback")
 
 $ErrorActionPreference = "Stop"
 
@@ -49,7 +48,7 @@ function Show-Usage {
     Write-Host "  Options:"
     Write-Host "    -All                Install for all supported agents (includes skills)"
     Write-Host "    -Agent [list]       Comma-separated: copilot,codex,claude,antigravity,opencode"
-    Write-Host "    -Skills             Also install security skills and commands"
+    Write-Host "    -Skills             Also install security skills (incl. workflow skills)"
     Write-Host "    -Profile [name]     Rule profile: standard (~3K tokens) or lite (~1K tokens)"
     Write-Host "    -Target [dir]       Target project directory (default: current directory)"
     Write-Host "    -Gitignore          Add installed files to .gitignore"
@@ -79,10 +78,7 @@ function Show-Usage {
     Write-Host "    iac-scan          KICS - IaC misconfigurations"
     Write-Host "    threat-model      STRIDE threat modeling (agent-only)"
     Write-Host "    fix-findings      Remediate findings from any scan"
-    Write-Host "    security-review   Multi-phase code review (no Docker)"
-    Write-Host ""
-    Write-Host "  Commands (installed with -Skills):"
-    Write-Host "    security-review   Full security review orchestration"
+    Write-Host "    security-review   Full review: agent analysis + all scans"
     Write-Host "    checkpoint        Create a labeled git stash before risky changes"
     Write-Host "    rollback          Revert to a previous checkpoint"
     Write-Host ""
@@ -146,12 +142,16 @@ Key mandatory rules:
 - STRIDE threat model for new features
 - Apply OWASP Proactive Controls 2024 (C1-C10) to every new feature
 
-Reference policies/ for detailed YAML security rulesets:
+Reference policies/ for detailed YAML security rulesets. Read a policy only when the task touches its topic.
+Summarized policies point to policies/detail/<name>.yaml; open the detail only for the specific item you need.
 - policies/base_policy.yaml - 11 security domains
 - policies/owasp_asvs.yaml - ASVS 5.0.0 (V1-V17)
 - policies/cwe_top25.yaml - CWE/SANS Top 25 2025
-- policies/llm_security.yaml - OWASP LLM Top 10 2025
+- policies/llm_security.yaml - OWASP Top 10 for LLM Applications 2026 (LLM01-LLM10)
+- policies/owasp_agentic.yaml - OWASP Top 10 for Agentic Applications 2026 (ASI01-ASI10), for code that builds or runs agents
 - policies/owasp_proactive_controls.yaml - OWASP Proactive Controls 2024 (C1-C10)
+- policies/owasp_masvs.yaml - MASVS 2.1.0 (mobile only)
+- policies/owasp_secure_headers.yaml - OWASP Secure Headers (HTTP response headers)
 "@
 
 # --- Step 1: Copy core files ---
@@ -185,7 +185,7 @@ if ($RuleProfile -eq "lite" -and -not (Test-Path "$TargetDir\AGENT_RULES.md")) {
 $PoliciesDir = Join-Path $TargetDir "policies"
 if (-not (Test-Path $PoliciesDir)) { New-Item -ItemType Directory -Path $PoliciesDir -Force | Out-Null }
 
-$PolicyFiles = @("base_policy.yaml", "owasp_asvs.yaml", "owasp_masvs.yaml", "cwe_top25.yaml", "llm_security.yaml", "owasp_proactive_controls.yaml")
+$PolicyFiles = @("base_policy.yaml", "owasp_asvs.yaml", "owasp_masvs.yaml", "cwe_top25.yaml", "llm_security.yaml", "owasp_agentic.yaml", "owasp_proactive_controls.yaml", "owasp_secure_headers.yaml")
 foreach ($policy in $PolicyFiles) {
     $dest = Join-Path $PoliciesDir $policy
     if (Test-Path $dest) {
@@ -194,6 +194,21 @@ foreach ($policy in $PolicyFiles) {
     else {
         Get-PolicyFile "policies/$policy" $dest
         Write-Ok "policies/$policy"
+    }
+}
+
+# policies/detail/ - full guidance for summarized policies, read only on demand
+$DetailDir = Join-Path $PoliciesDir "detail"
+if (-not (Test-Path $DetailDir)) { New-Item -ItemType Directory -Path $DetailDir -Force | Out-Null }
+$PolicyDetailFiles = @("llm_security.yaml", "owasp_agentic.yaml", "owasp_masvs.yaml", "owasp_secure_headers.yaml")
+foreach ($policy in $PolicyDetailFiles) {
+    $dest = Join-Path $DetailDir $policy
+    if (Test-Path $dest) {
+        Write-Warn "policies/detail/$policy already exists - skipping"
+    }
+    else {
+        Get-PolicyFile "policies/detail/$policy" $dest
+        Write-Ok "policies/detail/$policy"
     }
 }
 
@@ -306,9 +321,7 @@ $InstructionsBlock
             if (-not (Test-Path $ocRulesDir)) { New-Item -ItemType Directory -Path $ocRulesDir -Force | Out-Null }
 
             $ocSkillsDir = Join-Path $TargetDir ".opencode\skills"
-            $ocCmdDir = Join-Path $TargetDir ".opencode\command"
             if (-not (Test-Path $ocSkillsDir)) { New-Item -ItemType Directory -Path $ocSkillsDir -Force | Out-Null }
-            if (-not (Test-Path $ocCmdDir)) { New-Item -ItemType Directory -Path $ocCmdDir -Force | Out-Null }
 
             if (Test-Path $ocFile) {
                 $content = Get-Content $ocFile -Raw -ErrorAction SilentlyContinue
@@ -418,22 +431,6 @@ if ($Skills) {
         }
     }
 
-    # Copy commands/ directory
-    Write-Step "Installing security commands"
-    $commandsDir = Join-Path $TargetDir "commands"
-    if (-not (Test-Path $commandsDir)) { New-Item -ItemType Directory -Path $commandsDir -Force | Out-Null }
-
-    foreach ($cmd in $CommandsList) {
-        $cmdFile = Join-Path $commandsDir "$cmd.md"
-        if (Test-Path $cmdFile) {
-            Write-Warn "commands/$cmd.md already exists - skipping"
-        }
-        else {
-            Get-PolicyFile "commands/$cmd.md" $cmdFile
-            Write-Ok "commands/$cmd.md"
-        }
-    }
-
     # Helper: strip YAML frontmatter
     function Remove-YamlFrontmatter {
         param([string]$Content)
@@ -498,19 +495,6 @@ if ($Skills) {
                         Write-Ok ".claude/commands/$skill.md"
                     }
                 }
-                # Also install user-invocable commands for Claude
-                foreach ($cmd in $CommandsList) {
-                    $cmdFile = Join-Path $claudeCmdsDir "$cmd.md"
-                    if (Test-Path $cmdFile) {
-                        Write-Warn ".claude/commands/$cmd.md already exists - skipping"
-                    }
-                    else {
-                        $raw = Get-Content (Join-Path $commandsDir "$cmd.md") -Raw
-                        $stripped = Remove-YamlFrontmatter $raw
-                        Set-Content -Path $cmdFile -Value $stripped
-                        Write-Ok ".claude/commands/$cmd.md"
-                    }
-                }
             }
 
             # Copilot - prompt files
@@ -528,19 +512,6 @@ if ($Skills) {
                         $stripped = Remove-YamlFrontmatter $raw
                         Set-Content -Path $promptFile -Value $stripped
                         Write-Ok ".github/prompts/$skill.prompt.md"
-                    }
-                }
-                # Also install user-invocable commands for Copilot
-                foreach ($cmd in $CommandsList) {
-                    $promptFile = Join-Path $promptsDir "$cmd.prompt.md"
-                    if (Test-Path $promptFile) {
-                        Write-Warn ".github/prompts/$cmd.prompt.md already exists - skipping"
-                    }
-                    else {
-                        $raw = Get-Content (Join-Path $commandsDir "$cmd.md") -Raw
-                        $stripped = Remove-YamlFrontmatter $raw
-                        Set-Content -Path $promptFile -Value $stripped
-                        Write-Ok ".github/prompts/$cmd.prompt.md"
                     }
                 }
             }
@@ -564,7 +535,7 @@ if ($Skills) {
                 }
             }
 
-            # OpenCode - native SKILL.md in .opencode/skills + commands in .opencode/command
+            # OpenCode - native SKILL.md in .opencode/skills
             "opencode" {
                 Write-Step "Installing skills for OpenCode"
                 foreach ($skill in $SkillsList) {
@@ -577,17 +548,6 @@ if ($Skills) {
                     else {
                         Copy-Item (Join-Path $skillsDir "$skill\SKILL.md") -Destination $ocSkillFile
                         Write-Ok ".opencode/skills/$skill/SKILL.md"
-                    }
-                }
-                Write-Step "Installing commands for OpenCode"
-                foreach ($cmd in $CommandsList) {
-                    $ocCmdFile = Join-Path $TargetDir ".opencode\command\$cmd.md"
-                    if (Test-Path $ocCmdFile) {
-                        Write-Warn ".opencode/command/$cmd.md already exists - skipping"
-                    }
-                    else {
-                        Copy-Item (Join-Path $commandsDir "$cmd.md") -Destination $ocCmdFile
-                        Write-Ok ".opencode/command/$cmd.md"
                     }
                 }
             }
@@ -619,13 +579,12 @@ if ($Gitignore) {
 
     if ($Skills) {
         $entries += "skills/"
-        $entries += "commands/"
         foreach ($ag in $AgentList) {
             switch ($ag) {
                 "antigravity" { $entries += ".agent/skills/" }
                 "claude"      { $entries += ".claude/commands/" }
                 "copilot"     { $entries += ".github/prompts/" }
-                "opencode"    { $entries += ".opencode/skills/"; $entries += ".opencode/command/" }
+                "opencode"    { $entries += ".opencode/skills/" }
             }
         }
     }
@@ -662,7 +621,6 @@ Write-Info "Agents configured: $Agent"
 Write-Info "Profile: $RuleProfile"
 if ($Skills) {
     Write-Info "Skills installed: $($SkillsList -join ', ')"
-    Write-Info "Commands installed: $($CommandsList -join ', ')"
 }
 if ($Omo) { Write-Info "Aegis security agent installed (.opencode/agents/aegis.md)" }
 if ($Gitignore) { Write-Info "Installed files added to .gitignore" }

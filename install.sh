@@ -22,8 +22,7 @@ INSTALL_SKILLS=false
 INSTALL_GITIGNORE=false
 INSTALL_OMO=false
 PROFILE="standard"
-SKILLS_LIST="sast-scan secrets-scan dependency-scan container-scan iac-scan threat-model fix-findings security-review"
-COMMANDS_LIST="security-review checkpoint rollback"
+SKILLS_LIST="sast-scan secrets-scan dependency-scan container-scan iac-scan threat-model fix-findings security-review checkpoint rollback"
 
 # ─── Colors ──────────────────────────────────────────────────────────
 RED='\033[0;31m'
@@ -50,7 +49,7 @@ Usage:
 Options:
   --all                   Install for all supported agents (includes skills)
   --agent <list>          Comma-separated agent list: copilot,codex,claude,antigravity,opencode
-  --skills                Also install security skills and commands
+  --skills                Also install security skills (incl. workflow skills)
   --profile <name>        Rule profile: standard (~3K tokens) or lite (~1K tokens)
   --target <dir>          Target project directory (default: current directory)
   --gitignore             Add installed files to .gitignore
@@ -81,10 +80,7 @@ Skills (use --skills to install):
   iac-scan          KICS — IaC misconfigurations
   threat-model      STRIDE threat modeling (agent-only)
   fix-findings      Remediate findings from any scan
-  security-review   Multi-phase code review (no Docker)
-
-Commands (installed with --skills):
-  security-review   Full security review orchestration
+  security-review   Full review: agent analysis + all scans
   checkpoint        Create a labeled git stash before risky changes
   rollback          Revert to a previous checkpoint
 EOF
@@ -145,7 +141,7 @@ fetch_file() {
   if [[ "$LOCAL_MODE" == true ]]; then
     cp "$SOURCE_DIR/$filename" "$dest"
   else
-    curl -sSL "$REPO_URL/$filename" -o "$dest"
+    curl -fsSL "$REPO_URL/$filename" -o "$dest"
   fi
 }
 
@@ -176,12 +172,23 @@ fi
 
 # policies/
 mkdir -p "$TARGET_DIR/policies"
-for policy in base_policy.yaml owasp_asvs.yaml owasp_masvs.yaml cwe_top25.yaml llm_security.yaml owasp_proactive_controls.yaml; do
+for policy in base_policy.yaml owasp_asvs.yaml owasp_masvs.yaml cwe_top25.yaml llm_security.yaml owasp_agentic.yaml owasp_proactive_controls.yaml owasp_secure_headers.yaml; do
   if [[ -f "$TARGET_DIR/policies/$policy" ]]; then
     warn "policies/$policy already exists — skipping"
   else
     fetch_file "policies/$policy" "$TARGET_DIR/policies/$policy"
     ok "policies/$policy"
+  fi
+done
+
+# policies/detail/ — full guidance for summarized policies, read only on demand
+mkdir -p "$TARGET_DIR/policies/detail"
+for policy in llm_security.yaml owasp_agentic.yaml owasp_masvs.yaml owasp_secure_headers.yaml; do
+  if [[ -f "$TARGET_DIR/policies/detail/$policy" ]]; then
+    warn "policies/detail/$policy already exists — skipping"
+  else
+    fetch_file "policies/detail/$policy" "$TARGET_DIR/policies/detail/$policy"
+    ok "policies/detail/$policy"
   fi
 done
 
@@ -206,12 +213,16 @@ Key mandatory rules:
 - STRIDE threat model for new features
 - Apply OWASP Proactive Controls 2024 (C1-C10) to every new feature
 
-Reference policies/ for detailed YAML security rulesets:
+Reference policies/ for detailed YAML security rulesets. Read a policy only when the task touches its topic.
+Summarized policies point to policies/detail/<name>.yaml; open the detail only for the specific item you need.
 - policies/base_policy.yaml — 11 security domains
 - policies/owasp_asvs.yaml — ASVS 5.0.0 (V1-V17)
 - policies/cwe_top25.yaml — CWE/SANS Top 25 2025
-- policies/llm_security.yaml — OWASP LLM Top 10 2025
-- policies/owasp_proactive_controls.yaml — OWASP Proactive Controls 2024 (C1-C10)"
+- policies/llm_security.yaml — OWASP Top 10 for LLM Applications 2026 (LLM01-LLM10)
+- policies/owasp_agentic.yaml — OWASP Top 10 for Agentic Applications 2026 (ASI01-ASI10), for code that builds or runs agents
+- policies/owasp_proactive_controls.yaml — OWASP Proactive Controls 2024 (C1-C10)
+- policies/owasp_masvs.yaml — MASVS 2.1.0 (mobile only)
+- policies/owasp_secure_headers.yaml — OWASP Secure Headers (HTTP response headers)"
 
 IFS=',' read -ra AGENT_LIST <<< "$AGENTS"
 for agent in "${AGENT_LIST[@]}"; do
@@ -320,7 +331,6 @@ ANTIGRAVITY_EOF
       OPENCODE_FILE="$OPENCODE_RULES_DIR/security.md"
       mkdir -p "$OPENCODE_RULES_DIR"
       mkdir -p "$TARGET_DIR/.opencode/skills"
-      mkdir -p "$TARGET_DIR/.opencode/command"
 
       if [[ -f "$OPENCODE_FILE" ]]; then
         if grep -q "AGENT_RULES.md" "$OPENCODE_FILE" 2>/dev/null; then
@@ -420,17 +430,20 @@ if [[ "$INSTALL_SKILLS" == true ]]; then
     fi
   done
 
-  # Copy commands/ directory
-  step "Installing security commands"
-  mkdir -p "$TARGET_DIR/commands"
-  for cmd in $COMMANDS_LIST; do
-    if [[ -f "$TARGET_DIR/commands/$cmd.md" ]]; then
-      warn "commands/$cmd.md already exists — skipping"
-    else
-      fetch_file "commands/$cmd.md" "$TARGET_DIR/commands/$cmd.md"
-      ok "commands/$cmd.md"
-    fi
-  done
+
+  # Strip YAML frontmatter (same rule as stripYamlFrontmatter in src/installer.ts):
+  # remove a block only when it opens on line 1 and closes, then drop leading blank lines.
+  strip_frontmatter() {
+    awk '{ line[NR] = $0 }
+         END {
+           start = 1
+           if (line[1] == "---") {
+             for (i = 2; i <= NR; i++) if (line[i] == "---") { start = i + 1; break }
+           }
+           while (start <= NR && line[start] ~ /^[[:space:]]*$/) start++
+           for (i = start; i <= NR; i++) print line[i]
+         }' "$1"
+  }
 
   # Install skills per agent
   for agent in "${AGENT_LIST[@]}"; do
@@ -462,18 +475,8 @@ if [[ "$INSTALL_SKILLS" == true ]]; then
             warn ".claude/commands/$skill.md already exists — skipping"
           else
             # Strip YAML frontmatter for Claude CLI format
-            sed '1{/^---$/d}; /^---$/,/^---$/d' "$TARGET_DIR/skills/$skill/SKILL.md" > "$CMD_FILE"
+            strip_frontmatter "$TARGET_DIR/skills/$skill/SKILL.md" > "$CMD_FILE"
             ok ".claude/commands/$skill.md"
-          fi
-        done
-        # Also install user-invocable commands for Claude
-        for cmd in $COMMANDS_LIST; do
-          CMD_FILE="$TARGET_DIR/.claude/commands/$cmd.md"
-          if [[ -f "$CMD_FILE" ]]; then
-            warn ".claude/commands/$cmd.md already exists — skipping"
-          else
-            sed '1{/^---$/d}; /^---$/,/^---$/d' "$TARGET_DIR/commands/$cmd.md" > "$CMD_FILE"
-            ok ".claude/commands/$cmd.md"
           fi
         done
         ;;
@@ -488,18 +491,8 @@ if [[ "$INSTALL_SKILLS" == true ]]; then
             warn ".github/prompts/$skill.prompt.md already exists — skipping"
           else
             # Strip YAML frontmatter for Copilot prompt format
-            sed '1{/^---$/d}; /^---$/,/^---$/d' "$TARGET_DIR/skills/$skill/SKILL.md" > "$PROMPT_FILE"
+            strip_frontmatter "$TARGET_DIR/skills/$skill/SKILL.md" > "$PROMPT_FILE"
             ok ".github/prompts/$skill.prompt.md"
-          fi
-        done
-        # Also install user-invocable commands for Copilot
-        for cmd in $COMMANDS_LIST; do
-          PROMPT_FILE="$TARGET_DIR/.github/prompts/$cmd.prompt.md"
-          if [[ -f "$PROMPT_FILE" ]]; then
-            warn ".github/prompts/$cmd.prompt.md already exists — skipping"
-          else
-            sed '1{/^---$/d}; /^---$/,/^---$/d' "$TARGET_DIR/commands/$cmd.md" > "$PROMPT_FILE"
-            ok ".github/prompts/$cmd.prompt.md"
           fi
         done
         ;;
@@ -513,13 +506,13 @@ if [[ "$INSTALL_SKILLS" == true ]]; then
             warn "AGENTS.md already contains $skill skill — skipping"
           else
             echo -e "\n<!-- skill:$skill -->" >> "$CODEX_FILE"
-            sed '1{/^---$/d}; /^---$/,/^---$/d' "$TARGET_DIR/skills/$skill/SKILL.md" >> "$CODEX_FILE"
+            strip_frontmatter "$TARGET_DIR/skills/$skill/SKILL.md" >> "$CODEX_FILE"
             ok "AGENTS.md — appended $skill skill"
           fi
         done
         ;;
 
-      # OpenCode — native SKILL.md format in .opencode/skills + commands in .opencode/command
+      # OpenCode — native SKILL.md format in .opencode/skills
       opencode)
         step "Installing skills for OpenCode"
         for skill in $SKILLS_LIST; do
@@ -530,16 +523,6 @@ if [[ "$INSTALL_SKILLS" == true ]]; then
           else
             cp "$TARGET_DIR/skills/$skill/SKILL.md" "$SKILL_DIR/SKILL.md"
             ok ".opencode/skills/$skill/SKILL.md"
-          fi
-        done
-        step "Installing commands for OpenCode"
-        for cmd in $COMMANDS_LIST; do
-          CMD_FILE="$TARGET_DIR/.opencode/command/$cmd.md"
-          if [[ -f "$CMD_FILE" ]]; then
-            warn ".opencode/command/$cmd.md already exists — skipping"
-          else
-            cp "$TARGET_DIR/commands/$cmd.md" "$CMD_FILE"
-            ok ".opencode/command/$cmd.md"
           fi
         done
         ;;
@@ -580,11 +563,10 @@ CLAUDE.md" ;;
     esac
   done
 
-  # Skills/commands directories
+  # Skills directories
   if [[ "$INSTALL_SKILLS" == true ]]; then
     ENTRIES="$ENTRIES
-skills/
-commands/"
+skills/"
     for agent in "${AGENT_LIST[@]}"; do
       agent=$(echo "$agent" | xargs)
       case "$agent" in
@@ -595,8 +577,7 @@ commands/"
         copilot)     ENTRIES="$ENTRIES
 .github/prompts/" ;;
         opencode)    ENTRIES="$ENTRIES
-.opencode/skills/
-.opencode/command/" ;;
+.opencode/skills/" ;;
       esac
     done
   fi
@@ -637,7 +618,6 @@ info "Files installed in: $TARGET_DIR"
 info "Agents configured: $AGENTS"
 info "Profile: $PROFILE"
 [[ "$INSTALL_SKILLS" == true ]] && info "Skills installed: $(echo $SKILLS_LIST | tr ' ' ', ')"
-[[ "$INSTALL_SKILLS" == true ]] && info "Commands installed: $(echo $COMMANDS_LIST | tr ' ' ', ')"
 [[ "$INSTALL_OMO" == true ]] && info "Aegis security agent installed (.opencode/agents/aegis.md)"
 [[ "$INSTALL_GITIGNORE" == true ]] && info "Installed files added to .gitignore"
 echo ""

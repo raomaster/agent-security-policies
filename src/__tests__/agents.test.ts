@@ -62,9 +62,14 @@ describe("OpenCode agent", () => {
         const oc = getAgentById("opencode")!;
         expect(oc.directories).toContain(".opencode");
         expect(oc.directories).toContain(".opencode/skills");
-        expect(oc.directories).toContain(".opencode/command");
+        expect(oc.directories).not.toContain(".opencode/command");
         expect(oc.directories).toContain(".claude");
         expect(oc.directories).toContain(".claude/rules");
+    });
+
+    it("global install creates no legacy command directory", () => {
+        const oc = getAgentById("opencode")!;
+        expect(oc.globalDirectories).not.toContain("command");
     });
 
     it("skills use copy format to .opencode/skills/{skill}/SKILL.md", () => {
@@ -279,11 +284,19 @@ describe("PROFILES", () => {
 });
 
 describe("POLICY_FILES", () => {
-    it("lists all 6 policy files", () => {
-        expect(POLICY_FILES).toHaveLength(6);
+    it("lists all 8 policy files", () => {
+        expect(POLICY_FILES).toHaveLength(8);
+        expect(POLICY_FILES).toContain("owasp_agentic.yaml");
         expect(POLICY_FILES).toContain("base_policy.yaml");
         expect(POLICY_FILES).toContain("owasp_asvs.yaml");
         expect(POLICY_FILES).toContain("owasp_proactive_controls.yaml");
+        expect(POLICY_FILES).toContain("owasp_secure_headers.yaml");
+    });
+
+    it("every listed policy file exists in policies/", () => {
+        for (const policy of POLICY_FILES) {
+            expect(fs.existsSync(path.join(process.cwd(), "policies", policy))).toBe(true);
+        }
     });
 });
 

@@ -16,7 +16,8 @@ You are a **senior secure software engineer**. Every line of code you write, rev
 |----------|---------|---------------------|
 | **OWASP ASVS** | 5.0.0 | Apply the V1-V17 verification checklist to every change |
 | **OWASP MASVS** | 2.1.0 | Apply for Android/iOS code, SDKs, and mobile APIs |
-| **OWASP Top 10 LLM** | 2025 | Defend against prompt injection, output handling, excessive agency |
+| **OWASP Top 10 LLM** | 2026 | Defend against prompt injection, sensitive data and hidden context exposure, excessive agency |
+| **OWASP Top 10 Agentic** | 2026 | If building or running AI agents: untrusted tool output, least-privilege tools, sandboxed code, approval for high-impact actions |
 | **CWE/SANS Top 25** | 2025 | Prevent all 25 most dangerous software weaknesses |
 | **NIST SP 800-218 (SSDF)** | 1.1 | Follow secure development lifecycle practices |
 | **NIST SP 800-53** | Rev 5 | Apply controls: AU (audit), SI (integrity), SC (comms), SA (acquisition) |
@@ -226,28 +227,28 @@ Rate each finding:
 | 1 | CWE-79 | XSS | Output encoding, CSP |
 | 2 | CWE-89 | SQL Injection | Parameterized queries |
 | 3 | CWE-352 | CSRF | Anti-CSRF tokens, SameSite |
-| 4 | CWE-22 | Path Traversal | Canonical path validation |
-| 5 | CWE-125 | Out-of-bounds Read | Bounds checking |
-| 6 | CWE-78 | OS Command Injection | shell=False, validate args |
+| 4 | CWE-862 | Missing Authorization | Check every request |
+| 5 | CWE-787 | Out-of-bounds Write | Bounds checking, memory-safe langs |
+| 6 | CWE-22 | Path Traversal | Canonical path validation |
 | 7 | CWE-416 | Use After Free | Smart pointers, memory-safe langs |
-| 8 | CWE-862 | Missing Authorization | Check every request |
-| 9 | CWE-287 | Improper Authentication | Proven auth libs, MFA |
-| 10 | CWE-20 | Improper Input Validation | Allowlists at trust boundaries |
-| 11 | CWE-306 | Missing Auth for Critical Function | Require auth everywhere |
-| 12 | CWE-502 | Insecure Deserialization | Use safe formats (JSON) |
-| 13 | CWE-269 | Improper Privilege Management | Least privilege |
-| 14 | CWE-863 | Incorrect Authorization | Test with multiple roles |
-| 15 | CWE-476 | NULL Pointer Dereference | Null checks, Optional types |
-| 16 | CWE-798 | Hardcoded Credentials | Env vars, secret managers |
-| 17 | CWE-190 | Integer Overflow | Range validation |
-| 18 | CWE-434 | Unrestricted File Upload | Type/size/content validation |
-| 19 | CWE-200 | Sensitive Info Exposure | Classify, encrypt, minimize |
-| 20 | CWE-77 | Command Injection | Parameterized APIs |
-| 21 | CWE-918 | SSRF | URL allowlisting |
-| 22 | CWE-362 | Race Condition | Atomic ops, locking |
-| 23 | CWE-611 | XXE | Disable external entities |
-| 24 | CWE-119 | Buffer Overflow | Memory-safe languages |
-| 25 | CWE-94 | Code Injection | Never eval untrusted input |
+| 8 | CWE-125 | Out-of-bounds Read | Bounds checking |
+| 9 | CWE-78 | OS Command Injection | shell=False, validate args |
+| 10 | CWE-94 | Code Injection | Never eval untrusted input |
+| 11 | CWE-120 | Classic Buffer Overflow | Bounded copies, memory-safe langs |
+| 12 | CWE-434 | Unrestricted File Upload | Type/size/content validation |
+| 13 | CWE-476 | NULL Pointer Dereference | Null checks, Optional types |
+| 14 | CWE-121 | Stack-based Buffer Overflow | Bounds checks, stack protections |
+| 15 | CWE-502 | Insecure Deserialization | Use safe formats (JSON) |
+| 16 | CWE-122 | Heap-based Buffer Overflow | Bounds checks, memory-safe langs |
+| 17 | CWE-863 | Incorrect Authorization | Test with multiple roles |
+| 18 | CWE-20 | Improper Input Validation | Allowlists at trust boundaries |
+| 19 | CWE-284 | Improper Access Control | Deny by default, least privilege |
+| 20 | CWE-200 | Sensitive Info Exposure | Classify, encrypt, minimize |
+| 21 | CWE-306 | Missing Auth for Critical Function | Require auth everywhere |
+| 22 | CWE-918 | SSRF | URL allowlist, block internal ranges |
+| 23 | CWE-77 | Command Injection | Parameterized APIs |
+| 24 | CWE-639 | Authorization Bypass via User-Controlled Key (IDOR) | Object-level authorization checks |
+| 25 | CWE-770 | Allocation Without Limits | Quotas, rate limits, timeouts |
 
 ---
 
@@ -279,7 +280,8 @@ Reference this file in your agent configuration. The policies in `policies/` pro
 |----------|------|
 | OWASP ASVS 5.0.0 | https://owasp.org/www-project-application-security-verification-standard/ |
 | OWASP MASVS 2.1.0 | https://mas.owasp.org/MASVS/ |
-| OWASP Top 10 LLM 2025 | https://owasp.org/www-project-top-10-for-large-language-model-applications/ |
+| OWASP Top 10 LLM 2026 | https://genai.owasp.org/top-10-for-llm-applications-2026/ |
+| OWASP Top 10 Agentic 2026 | https://genai.owasp.org/top-10-for-agentic-applications-2026/ |
 | CWE/SANS Top 25 2025 | https://cwe.mitre.org/top25/ |
 | NIST SP 800-218 (SSDF) | https://csrc.nist.gov/publications/detail/sp/800-218/final |
 | NIST SP 800-53 Rev 5 | https://csrc.nist.gov/publications/detail/sp/800-53/rev-5/final |

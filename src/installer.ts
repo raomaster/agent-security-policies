@@ -9,6 +9,7 @@ import {
     SUPPORTED_AGENTS,
     SKILLS_LIST,
     POLICY_FILES,
+    POLICY_DETAIL_FILES,
     PROFILES,
     INSTRUCTIONS_BLOCK,
     generateAegisContent,
@@ -230,6 +231,11 @@ function installCoreFilesTo(targetDir: string, profile: string): void {
         const src = path.join(PACKAGE_ROOT, "policies", policy);
         const dest = path.join(policiesDir, policy);
         copyIfMissing(src, dest, `policies/${policy}`);
+    }
+    for (const policy of POLICY_DETAIL_FILES) {
+        const src = path.join(PACKAGE_ROOT, "policies", "detail", policy);
+        const dest = path.join(policiesDir, "detail", policy);
+        copyIfMissing(src, dest, `policies/detail/${policy}`);
     }
 }
 
@@ -511,7 +517,6 @@ async function installGlobal(opts: InstallOptions): Promise<void> {
     printGlobalSummary(opts, homeDir);
 }
 
-// ─── Step 3b: Commands ───────────────────────────────────────────────
 // ─── Step 3c: Aegis agent ────────────────────────────────────────────
 // OpenCode discovers agents from .opencode/agents/ (per-project)
 // or ~/.config/opencode/agents/ (global). NOT from .claude/agents/.
@@ -584,7 +589,6 @@ function updateGitignore(targetDir: string, opts: InstallOptions): void {
     // Skills
     if (opts.skills) {
         entries.push("skills/");
-        entries.push("commands/");
 
         // Collect unique skill directories per agent
         const skillDirs = new Set<string>();

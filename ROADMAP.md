@@ -15,7 +15,7 @@
 | `policies/base_policy.yaml` — 11 security domains | ✅ |
 | `policies/owasp_asvs.yaml` — ASVS 5.0.0 (V1-V17) | ✅ |
 | `policies/cwe_top25.yaml` — CWE/SANS Top 25 2025 | ✅ |
-| `policies/llm_security.yaml` — OWASP LLM Top 10 2025 | ✅ |
+| `policies/llm_security.yaml` — OWASP LLM Top 10 2025 (updated to 2026 in v2.0.0) | ✅ |
 | `README.md` — Setup for 10 agents/IDEs | ✅ |
 
 ### v1.1 — Repo & Community ✅

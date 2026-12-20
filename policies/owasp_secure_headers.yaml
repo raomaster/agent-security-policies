@@ -1,0 +1,24 @@
+# OWASP Secure Headers summary: read first, open the detail per header.
+
+name: OWASP Secure Headers Policy (summary)
+version: "2026-11-23"  # upstream OWASP data date
+detail: policies/detail/owasp_secure_headers.yaml
+
+# header | severity if missing | value
+add:
+  - Strict-Transport-Security | HIGH | max-age=63072000; includeSubDomains
+  - Content-Security-Policy | HIGH | default-src 'self'; form-action 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests
+  - X-Content-Type-Options | MEDIUM | nosniff
+  - X-Frame-Options | MEDIUM | deny
+  - Referrer-Policy | MEDIUM | no-referrer
+  - Permissions-Policy | MEDIUM | () for all; sync-xhr, local-fonts =(self); see detail
+  - Cache-Control | MEDIUM | no-store, max-age=0
+  - Clear-Site-Data | LOW | "cache","cookies","storage" on logout/reset only, never site-wide
+  - Cross-Origin-Embedder-Policy | LOW | require-corp
+  - Cross-Origin-Opener-Policy | LOW | same-origin
+  - Cross-Origin-Resource-Policy | LOW | same-origin
+  - X-DNS-Prefetch-Control | LOW | off
+  - X-Permitted-Cross-Domain-Policies | LOW | none
+
+# Must be absent, leak the stack (MEDIUM)
+remove: [Server, X-Powered-By, X-AspNet-Version, X-AspNetMvc-Version, X-Php-Version, Powered-By, Product, X-Powered-By-Plesk, X-Server-Powered-By, X-Powered-CMS, Liferay-Portal, OracleCommerceCloud-Version, Pega-Host, X-CMS, X-Content-Encoded-By, X-Cocoon-Version, X-Framework, X-Generated-By, X-Generator, X-Joomla-Version, X-Redirect-By, X-Turbo-Charged-By, X-Umbraco-Version, X-Woodpecker-Version, X-Jitsi-Release, X-Nextjs-Cache, X-Nextjs-Matched-Path, X-Nextjs-Page, X-Nextjs-Redirect, X-LiteSpeed-Cache, X-LiteSpeed-Purge, X-LiteSpeed-Tag, X-LiteSpeed-Vary, X-Litespeed-Cache-Control, X-Mod-Pagespeed, X-Page-Speed, X-Varnish-Backend, X-Varnish-Server, $wsep, Host-Header, K-Proxy-Request, X-Backside-Transport, X-CF-Powered-By, X-B3-ParentSpanId, X-B3-Sampled, X-B3-SpanId, X-B3-TraceId, X-Atmosphere-error, X-Atmosphere-first-request, X-Atmosphere-tracking-id, X-DiagInfo, X-SourceFiles, X-SourceMap, SourceMap, X-Envoy-Attempt-Count, X-Envoy-External-Address, X-Envoy-Internal, X-Envoy-Original-Dst-Host, X-Envoy-Upstream-Service-Time, X-Kubernetes-PF-FlowSchema-UI, X-Kubernetes-PF-PriorityLevel-UID, X-dtAgentId, X-dtHealthCheck, X-dtInjectedServlet, X-ruxit-JS-Agent, X-OneAgent-JS-Injection, X-BEServer, X-CalculatedBETarget, X-FEServer, X-OWA-Version, TeamCity-Node-Id, X-Datadog-Origin, X-Datadog-Parent-Id, X-Datadog-Sampling-Priority, X-Datadog-Tags, X-Datadog-Trace-Id, X-Gitlab-Meta, X-Kong-Admin-Latency, X-Kong-Client-Latency, X-Kong-Proxy-Latency, X-Kong-Request-Id, X-Kong-Response-Latency, X-Kong-Third-Party-Latency, X-Kong-Total-Latency, X-Kong-Upstream-Latency, X-Kong-Upstream-Status, X-Tyk-Trace-Id, X-Old-Content-Length]
