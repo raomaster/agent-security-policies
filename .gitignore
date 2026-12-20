@@ -14,7 +14,6 @@ Desktop.ini
 node_modules/
 dist/
 *.tgz
-package-lock.json
 
 # Python
 __pycache__/
