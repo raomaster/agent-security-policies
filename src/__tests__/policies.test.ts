@@ -53,6 +53,9 @@ const SUMMARIZED: Record<string, RegExp[]> = {
     "owasp_secure_headers.yaml": [/^\s+header:\s*"?([A-Za-z0-9-]+)"?\s*$/gm, /^\s+- (?!CWE-)([A-Z][A-Za-z0-9-]+)\s*(?:#.*)?$/gm],
 };
 
+// Escapes every RegExp metacharacter, backslash included, so a path matches literally.
+const escapeRegExp = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
 describe("summarized policies", () => {
     it("POLICY_DETAIL_FILES matches the summarized set", () => {
         expect([...POLICY_DETAIL_FILES].sort()).toEqual(Object.keys(SUMMARIZED).sort());
@@ -68,7 +71,7 @@ describe("summarized policies", () => {
             });
 
             it("summary points to its detail file, which exists", () => {
-                expect(read(summary)).toMatch(new RegExp(`^detail: ${detail.replace(/[.]/g, "\\.")}\\s*$`, "m"));
+                expect(read(summary)).toMatch(new RegExp(`^detail: ${escapeRegExp(detail)}\\s*$`, "m"));
                 expect(fs.existsSync(path.join(root, detail))).toBe(true);
             });
 
@@ -134,9 +137,25 @@ describe("Secure Headers summary", () => {
         expect([...added].sort()).toEqual([...new Set(detailAdd)].sort());
     });
 
+    it("limits Clear-Site-Data to logout and reset responses, never site-wide", () => {
+        // Sent on every response it deletes the session cookies and storage, breaking login.
+        const line = summary.split("\n").find((l) => /^\s+- Clear-Site-Data \|/.test(l)) ?? "";
+        expect(line).toMatch(/logout/);
+        expect(line).toMatch(/never (on )?all responses|never site-wide/);
+    });
+
     it("lists each header to remove exactly once, the same set as the detail", () => {
         expect(new Set(removed).size).toBe(removed.length);
         expect([...removed].sort()).toEqual([...new Set(detailRemove)].sort());
+    });
+});
+
+describe("CWE Top 25 prevention text", () => {
+    it("CWE-639 requires an authorization check on every object a client key resolves to", () => {
+        // Indirect references alone still let a valid key name another user's object (MITRE CWE-639).
+        const entry = read("policies/cwe_top25.yaml").split("cwe: CWE-639")[1]?.split("- rank:")[0] ?? "";
+        expect(entry).toMatch(/prevention:.*(ownership|tenant|permission)/);
+        expect(entry).toMatch(/every (resolved )?object/);
     });
 });
 

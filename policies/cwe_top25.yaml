@@ -124,7 +124,7 @@ rules:
   - rank: 24
     cwe: CWE-639
     name: Authorization Bypass Through User-Controlled Key
-    prevention: Use indirect references; server-side lookup; never expose raw DB IDs in client-facing APIs
+    prevention: Check ownership, tenant or permission for every object a client-supplied key resolves to; indirect references alone are not enough
 
   - rank: 25
     cwe: CWE-770
